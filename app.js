@@ -7,11 +7,13 @@ const P=Object.fromEntries(PLACES.map(p=>[p.id,p]));
 const CAT={see:['See','見'],do:['Do','遊'],eat:['Eat','食'],shop:['Shop','買'],night:['Night','夜']};
 const FOOT=['','Easy on the feet','Some walking or steps','Hills, stairs or a long day'];
 const RATE0={r:162,t:Date.parse('2026-12-30T12:00:00Z')};
+V.after={};
 let S={p:'today'}, trip=store.get('trip',null), here=null, offline={n:0,of:0,ready:false};
 const F={city:'tokyo',k:'all',q:'',near:false}, sets=k=>new Set(store.get(k,[]));
 
 /* ---------- small pieces ---------- */
 const ico={
+ pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 21s7-6.3 7-11.5A7 7 0 0 0 5 9.500C5 14.700 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.300"/></svg>',
  dir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20.5 3.5 3.5 10.8l7 2.7 2.7 7z"/></svg>',
  tel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 3.5h4l1.6 4.6-2.3 1.6a13 13 0 0 0 6 6l1.6-2.3 4.6 1.6v4A1.9 1.9 0 0 1 18.4 21 15.5 15.5 0 0 1 3 5.6 1.9 1.9 0 0 1 5 3.5z"/></svg>',
  web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
@@ -19,11 +21,16 @@ const ico={
  save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.5L6 21z"/></svg>',
  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></svg>'};
 const img=(id,k='旅',cls='')=>window.CREDITS&&CREDITS[id]?`<img src="img/${id}.webp" alt="" loading="lazy" decoding="async">`:`<div class="noim ${cls}" style="height:100%;min-height:100%">${k}</div>`;
+const LIKE=new Set('dawn nonbei kaikado haibara rasin komehyo jackroad shellman bestvintage ibasen edoya ubukeya kiya hands loft muji matsuya maisen manten irokawa hannosuke tsujihan kaneyo smart daiichi izuju okutan highfive benfiddich pitinn rockingchair karaokekan gashapon batting okura mapcamera berberjin ragtag beams aoyamasquare sousou travelers kakimori takashimayak uniqlo donki samurairest nintendo ippodo gearkyoto'.split(' '));
+const shots=id=>[id,...((window.SLIDES||{})[id]||[])].filter(x=>CREDITS[x]);
+const slides=(ids,k)=>{ids=[...new Set(ids)].filter(x=>CREDITS[x]);return ids.length<2?img(ids[0]||'-',k):`<div class="sl" tabindex="0" role="group" aria-label="${ids.length} photos, swipe to see more">${ids.map(i=>`<img src="img/${i}.webp" alt="" loading="lazy" decoding="async">`).join('')}</div><div class="dots" aria-hidden="true">${ids.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`};
+const pic=p=>[p.img||p.id,p.id,...((window.SLIDES||{})[p.id]||[])].find(x=>CREDITS[x])||p.id;
 const go=(p,x={})=>`data-go='${esc(JSON.stringify({p,...x}))}'`;
-const maps=(q,l)=>store.get('maps','g')==='a'
-  ?`https://maps.apple.com/?${l?`daddr=${l.join(',')}`:`daddr=${encodeURIComponent(q)}`}&dirflg=r`
-  :`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}&travelmode=transit`;
-const near=q=>store.get('maps','g')==='a'?`https://maps.apple.com/?q=${encodeURIComponent(q)}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+/* Map links: English names and hl=en, so Google shows English; coordinates back up Apple Maps. */
+const CITYN={tokyo:'Tokyo',kyoto:'Kyoto',trips:'Japan'}, ename=p=>{const e=p.e||p.n,c=CITYN[p.c];return e.toLowerCase().includes(c.toLowerCase())?e:`${e}, ${c}`};
+const gto=(q,l,mode='transit')=>store.get('maps','g')==='a'?`https://maps.apple.com/?daddr=${l?l.join(','):encodeURIComponent(q)}&dirflg=r`:`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}&travelmode=${mode}&hl=en`;
+const gmap=p=>gto(ename(p),p.l);
+const near=q=>store.get('maps','g')==='a'?`https://maps.apple.com/?q=${encodeURIComponent(q)}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}&hl=en`;
 const ext=(u,label,cls='btn',i='')=>`<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener">${i}${label}</a>`;
 /* cherry blossoms, drawn once and reused */
 const fl=(x,y,r,a=0,c='sp-f')=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${r/12})"><g class="${c}">${[0,72,144,216,288].map(d=>`<path transform="rotate(${d})" d="M0 0C-6-3-5-9-2-11.5L0-9.6 2-11.5C5-9 6-3 0 0z"/>`).join('')}</g><circle class="sp-h" r="2.1"/></g>`;
@@ -42,11 +49,19 @@ const standalone=()=>navigator.standalone===true||matchMedia('(display-mode:stan
 
 /* ---------- today ---------- */
 function curStay(t){if(!trip)return null;return trip.stays.find(s=>t>=s.from&&t<s.to)||trip.stays.find(s=>t<s.from)||null}
+const sdate=(s,y)=>`${fmtD(s.from,{weekday:'short',month:'short',day:'numeric'})} to ${fmtD(s.to,{weekday:'short',month:'short',day:'numeric'})}`;
+const homePics=s=>s.ph?`<div class="fh tall"><div class="sl" tabindex="0" role="group" aria-label="${s.ph.length} photos of the apartment, swipe to see more">${s.ph.map(([u,c])=>`<figure><img src="${u}" alt="${esc(c)}" decoding="async"><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div><div class="dots" aria-hidden="true">${s.ph.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>`:s.sl?`<div class="fh tall">${slides(s.sl,s.city)}</div>`:'';
+const stayActs=s=>`<div class="acts" style="margin-bottom:4px">${ext(gto(s.e||s.ad,s.l),'Take me home','btn go',ico.dir)}<button class="btn" ${go('map',{home:1})}>${ico.pin}On the map</button><button class="btn" data-taxi='${esc(JSON.stringify({j:s.jn||'',ad:s.ad,n:s.n,tel:s.tel}))}'>${ico.taxi}Show driver</button>${s.tel?`<a class="btn" href="tel:${s.tel}">${ico.tel}Call host</a>`:''}${s.w?ext(s.w,'Airbnb listing','btn',ico.web):''}</div>`;
 function stayCard(s){if(!s)return '';
- if(!s.ad)return `<section><h2>${esc(s.city)}: ${fmtD(s.from,{month:'short',day:'numeric'})}–${fmtD(s.to,{month:'short',day:'numeric'})}</h2><div class="card pad"><b>Not booked yet</b><p class="soft sm">${esc(s.note||'')}</p></div></section>`;
- return `<section><h2>Home base</h2><div class="card pad"><h3>${esc(s.n)}</h3><p class="jp sm soft" lang="ja">${esc(s.ad)}</p><p class="sm" style="margin-top:6px">${esc(s.when||'')}</p>
- <div class="acts" style="margin-bottom:4px">${ext(maps(s.ad,s.l),'Take me home','btn go',ico.dir)}<button class="btn" data-taxi='${esc(JSON.stringify({j:s.jn||'',ad:s.ad,n:s.n,tel:s.tel}))}'>${ico.taxi}Show driver</button>${s.tel?`<a class="btn" href="tel:${s.tel}">${ico.tel}Call host</a>`:''}</div>
- ${(s.tips||[]).length?`<ul class="tips sm">${s.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}</div></section>`}
+ return `<section><h2>Home base: ${esc(s.city)}</h2><div class="card food">${homePics(s)}<div class="pad"><b>${s.ad?esc(s.n):'Not booked yet'}</b><p class="sm soft">${sdate(s)}</p>${s.ad?`<p class="sm" style="margin-top:6px">${esc(s.when||'')}</p>${stayActs(s)}`:`<p class="sm" style="margin-top:6px">${esc(s.note||'')}</p>`}<p style="margin-top:12px"><button class="btn" style="width:100%" ${go('bases')}>All home bases, with maps</button></p></div></div></section>`}
+V('bases',()=>{if(!trip)return sub('Home bases','宿',{c:'brand'})+needCode();const N=trip.stays;
+ return sub('Home bases','宿',{c:'brand'})+`<div class="card pad"><ol class="route">${N.map(s=>`<li><b>${esc(s.city)}</b><span class="sm soft">${sdate(s)}${s.ad?'':', not booked yet'}</span></li>`).join('')}</ol></div>`
+ +N.map((s,i)=>{const near=s.l?STN.filter(x=>x.ci===s.city.toLowerCase()).map(x=>[km(s.l,x.l),x]).sort((a,b)=>a[0]-b[0]).slice(0,3):[],pl=s.l?PLACES.filter(p=>km(s.l,p.l)<1.3).sort((a,b)=>km(s.l,a.l)-km(s.l,b.l)).slice(0,6):[];
+ return `<h2>${esc(s.city)}<small class="soft" style="font-weight:400;font-size:15px;margin-left:8px">${sdate(s)}</small></h2><div class="card food">${homePics(s)}<div class="pad">${s.ad?`<h3>${esc(s.n)}</h3><p class="sm">${esc(s.e||'')}</p><p class="jp sm soft" lang="ja">${esc(s.ad)}</p><p class="sm" style="margin-top:8px">${esc(s.when||'')}</p>${stayActs(s)}`:`<h3>Not booked yet</h3><p class="sm soft">${esc(s.note||'')}</p>`}</div>
+ ${s.l||s.areas?`<button class="minib" ${go('map',s.l?{home:1}:{city:s.city.toLowerCase(),mode:'places'})} aria-label="Open the full ${esc(s.city)} map"><div class="mini" data-i="${i}"></div><span>Open full map</span></button>`:''}
+ <div class="pad">${s.areas?`<ul class="steps">${s.areas.map(([n,,t],j)=>`<li><div class="ins"><span class="box">${'ABC'[j]}</span><span><b>${esc(n)}</b><span class="sm soft">${esc(t)}</span></span></div></li>`).join('')}</ul>`:''}
+ ${near.length?`<b>Nearest stations</b>${near.map(([d,x])=>`<div class="row sm" style="justify-content:space-between;margin-top:8px"><span>${esc(x.n)}, ${Math.max(1,Math.round(d*15))} min walk</span><span class="bds">${x.lines.map(l=>`<i style="--lc:${l.col}">${esc(l.num||l.c)}</i>`).join('')}</span></div>`).join('')}`:''}
+ ${(s.tips||[]).length?`<ul class="tips sm" style="margin-top:12px">${s.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}</div></div>${pl.length?`<h3 style="margin:18px 0 10px">Around the corner</h3><div class="stack">${pl.map(placeRow).join('')}</div>`:''}`}).join('')});
 function planDay(d,t){return `<div class="day ${d.d===t?'today':d.d<t?'past':''}"><h3>${esc(d.n)}<small>${fmtD(d.d)}</small></h3><ul>${d.i.map(i=>`<li>${i.t?`<time>${esc(i.t)}</time> `:''}${i.id&&P[i.id]?`<button class="link" ${go('place',{id:i.id})}>${esc(i.x)}</button>`:esc(i.x)}${i.m?` <span class="soft sm">${esc(i.m)}</span>`:''}</li>`).join('')}</ul></div>`}
 function nextBook(){if(!trip)return[];const d=sets('done');return trip.book.filter(b=>!d.has('b:'+b.id)&&Date.parse(b.until||b.at)>Date.now()).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))}
 const home=at=>new Intl.DateTimeFormat('en-US',{timeZone:trip.homeTz,weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(at));
@@ -55,11 +70,11 @@ V('today',()=>{const t=jst();let head;
   if(n>0){const b=nextBook()[0];head=`<button class="now" ${go(b?'book':'speak')}><div class="big">${n} ${n===1?'day':'days'} until Japan</div><p>${b?(b.now?`Book now: ${esc(b.n)}`:`Next to book: ${esc(b.n)}, ${home(b.at)}`):'Everything is booked. Learn a phrase.'}</p></button>`}
   else if(e>=0){const d=trip.plan.find(x=>x.d===t);head=`<div class="now"><div class="big">${d?esc(d.n):'In Japan'}</div><p>Day ${1-n}. ${fmtD(t)}</p></div>`}
   else head=`<div class="now"><div class="big">Okaerinasai. Welcome home.</div><p>Your saved places are still here for next time.</p></div>`}
- else head=`<button class="now" ${go('unlock')}><div class="big">Got the family code?</div><p>Enter it to add your dates, addresses, bookings and daily plan.</p></button>`;
+ else head=`<button class="now" ${go('unlock')}><div class="big">Got the family code?</div><p>Four numbers add our dates, flights, Airbnb and daily plan.</p></button>`;
  const d=trip&&trip.plan.find(x=>x.d===t), ev=trip?trip.events.filter(e=>e.to>=t).slice(0,3):[];
  const w=store.get('wx',null), wc=c=>w&&w[c]?`${w[c].now}°F, ${w[c].txt}`:'';
  return sign('旅','Tabi: our Japan guide',{home:true,l:`<button ${go('about')}>${offline.ready?'Ready offline':offline.of?`Saving ${offline.n}/${offline.of}`:'Offline & settings'}</button>`,r:`<button ${go('help')}>Emergency</button>`})
- +(!standalone()&&/iP(hone|ad|od)/.test(navigator.userAgent)?`<div class="card pad" style="margin-bottom:12px"><b>Put this on your Home Screen</b><p class="sm soft">In Safari, tap Share, then Add to Home Screen. It opens full screen and works with no signal.</p></div>`:'')
+ +(store.get('relog')?`<button class="card pad" style="width:100%;margin-bottom:12px" ${go('unlock')}><b>The family code changed</b><p class="sm soft">Tap to enter the new one and get the latest plan.</p></button>`:'')
  +head
  +`<div class="clocks"><div class="card clock"><span class="sm soft">Japan</span><b>${clock('Asia/Tokyo')}</b><span class="xs soft">${wday('Asia/Tokyo')}</span></div><div class="card clock"><span class="sm soft">Home</span><b>${clock(trip?trip.homeTz:'America/Chicago')}</b><span class="xs soft">${wday(trip?trip.homeTz:'America/Chicago')}</span></div></div>`
  +(w?`<div class="card pad sm" style="margin-top:12px"><b>Weather</b><br>Tokyo ${wc('tokyo')}<br>Kyoto ${wc('kyoto')}</div>`:'')
@@ -68,10 +83,13 @@ V('today',()=>{const t=jst();let head;
  <button class="tile" ${go('money')}><span class="k" lang="ja">円</span><b>Yen to dollars<span class="sub">¥1,000 is about $${(1000/rate().r).toFixed(2)}</span></b></button>
  <button class="tile" ${go('speak')}><span class="k" lang="ja">話</span><b>Say it in Japanese<span class="sub">Tap to hear or show</span></b></button>
  <button class="tile" ${go('trains')}><span class="k" lang="ja">駅</span><b>Ride the train<span class="sub">Route finder and rules</span></b></button>
- <button class="tile" ${go('food')}><span class="k" lang="ja">食</span><b>What to eat<span class="sub">And how to eat it</span></b></button></div>`
+ <button class="tile" ${go('food')}><span class="k" lang="ja">食</span><b>What to eat<span class="sub">And how to eat it</span></b></button>
+ <button class="tile" ${go('map')}><span class="k" lang="ja">地</span><b>City map<span class="sub">English, works offline</span></b></button>
+ <button class="tile" ${go('map',{mode:'subway'})}><span class="k" lang="ja">鉄</span><b>Subway map<span class="sub">Every line, every station</span></b></button></div>`
  +`<button class="card bloomcard" ${go('blossoms')}><span class="pad"><b>Cherry blossoms</b><span class="sub sm soft" style="display:block;margin-top:3px">Which trees flower first, and where to stand</span></span><span class="im">${img('ajisaidori','桜')}</span></button>`
+ +(trip&&trip.flights?(()=>{const f=trip.flights.find(f=>t<=f.last);return f?`<h2>Next flight</h2>${flight(f)}`:''})():'')
  +(trip?stayCard(curStay(t)):'')
- +`<h2>Find the nearest</h2><div class="chips">${[['Restroom','トイレ'],['7-Eleven ATM','セブンイレブン'],['Pharmacy','薬局'],['Coffee','カフェ'],['Coin lockers','コインロッカー'],['Taxi stand','タクシー乗り場'],['Police box','交番']].map(([a,b])=>ext(near(b),a,'chip" style="text-decoration:none;display:flex;align-items:center')).join('')}</div>`
+ +`<h2>Find the nearest</h2><div class="chips">${[['7-Eleven','7-Eleven'],['Lawson','Lawson'],['FamilyMart','FamilyMart'],['ATM','7-Eleven OR Lawson ATM'],['Restroom','public restroom'],['Pharmacy','drugstore'],['Coffee','coffee'],['Coin lockers','coin lockers'],['Taxi stand','taxi stand'],['Police box','koban police box']].map(([a,b])=>ext(near(b),a,'chip" style="text-decoration:none;display:flex;align-items:center')).join('')}</div>`
  +(ev.length?`<h2>While you're there</h2><div class="stack">${ev.map(evCard).join('')}</div><p style="margin-top:12px"><button class="btn" style="width:100%" ${go('events')}>All festivals and events</button></p>`:'')
  +(trip?`<h2>The whole trip</h2><p class="lead sm">A suggestion, not a schedule. Everything underlined opens its page.</p>${trip.plan.map(x=>planDay(x,t)).join('')}`:'')
 });
@@ -90,21 +108,22 @@ V('blossoms',()=>{const pos=d=>{const[m,x]=d.split('-').map(Number);return Math.
  <h2>Under the trees</h2><div class="card pad"><ul class="tips">${BLOOM.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`});
 
 /* ---------- explore ---------- */
-function placeRow(p){const d=here&&km(here,p.l);return `<button class="place c-${p.k}" ${go('place',{id:p.id})}><span class="im">${img(p.img||p.id,CAT[p.k][1])}</span><span class="tx"><span class="tag"><i class="dot"></i>${CAT[p.k][0]}, ${esc(p.a)}${d&&d<300?`, ${d<1?Math.round(d*10)*100+' m':d.toFixed(1)+' km'}`:''}</span><h3>${esc(p.n)}</h3><p>${esc(p.h)}</p></span></button>`}
+function placeRow(p){const d=here&&km(here,p.l);return `<button class="place c-${p.k}" ${go('place',{id:p.id})}><span class="im">${img(pic(p),CAT[p.k][1])}</span><span class="tx"><span class="tag"><i class="dot"></i>${CAT[p.k][0]}, ${esc(p.a)}${d&&d<300?`, ${d<1?Math.round(d*10)*100+' m':d.toFixed(1)+' km'}`:''}</span><h3>${esc(p.n)}</h3><p>${esc(p.h)}</p></span></button>`}
+const FL={museum:'m',culture:'cu',eighteen:'y',street:'sf'};
 function list(){const sv=sets('saved'),q=F.q.trim().toLowerCase();
- let r=PLACES.filter(p=>(q||(F.city==='saved'?sv.has(p.id):p.c===F.city))&&(F.k==='all'||(F.k==='easy'?p.f===1:p.k===F.k))&&(!q||[p.n,p.j,p.a,p.h,CAT[p.k][0],...p.t].join(' ').toLowerCase().includes(q)));
+ let r=PLACES.filter(p=>(q||(F.city==='saved'?sv.has(p.id):p.c===F.city))&&(F.k==='all'||(F.k==='easy'?p.f===1:FL[F.k]?p[FL[F.k]]:p.k===F.k))&&(!q||[p.n,p.j,p.a,p.h,CAT[p.k][0],...p.t].join(' ').toLowerCase().includes(q)));
  if(F.near&&here)r=r.slice().sort((a,b)=>km(here,a.l)-km(here,b.l));
  return r.length?r.map(placeRow).join(''):`<div class="card pad"><b>${F.city==='saved'&&!q?'Nothing saved yet':'No match'}</b><p class="sm soft">${F.city==='saved'&&!q?'Open any place and tap Save to keep it here.':'Try another word, or clear the filters.'}</p></div>`}
-V('explore',()=>sign('歩','Explore',{l:`<button ${go('events')}>Festivals</button>`,r:`<button ${go('shop')}>Only in Japan</button>`})
+V('explore',()=>sign('歩','Explore',{l:`<button ${go('events')}>Festivals</button>`,r:`<button ${go('tours')}>Tours and classes</button>`})
  +`<input id="q" type="search" placeholder="Search places, food, shops" value="${esc(F.q)}" aria-label="Search places" autocomplete="off" style="margin-bottom:12px">
  <div class="seg" role="group" aria-label="City">${[['tokyo','Tokyo'],['kyoto','Kyoto'],['trips','Day trips'],['saved','Saved']].map(([k,n])=>`<button aria-pressed="${F.city===k}" data-city="${k}">${n}</button>`).join('')}</div>
- <div class="chips"><button class="chip" aria-pressed="${F.near}" data-near>Nearest first</button>${[['all','All'],...Object.entries(CAT).map(([k,v])=>[k,v[0]]),['easy','Easy on feet']].map(([k,n])=>`<button class="chip" aria-pressed="${F.k===k}" data-k="${k}">${n}</button>`).join('')}</div>
+ <div class="chips"><button class="chip" aria-pressed="${F.near}" data-near>Nearest first</button>${[['all','All'],...Object.entries(CAT).map(([k,v])=>[k,v[0]]),['museum','Museums'],['culture','Culture'],['eighteen','Fun at 18'],['street','Street food'],['easy','Easy on feet']].map(([k,n])=>`<button class="chip" aria-pressed="${F.k===k}" data-k="${k}">${n}</button>`).join('')}</div>
  <div class="stack" id="list">${list()}</div>`);
 V('place',({id})=>{const p=P[id],sv=sets('saved').has(id),st=STORIES.filter(s=>s.see.includes(id));
- return `<div class="c-${p.k}"><div class="hero">${img(p.img||p.id,p.j.slice(0,2))}<button class="back" data-back aria-label="Back">‹</button></div>
+ return `<div class="c-${p.k}"><div class="hero">${slides([...shots(p.id),...(window.SLIDES&&SLIDES[p.id]?[]:[p.img||p.id])],p.j.slice(0,2))}<button class="back" data-back aria-label="Back">‹</button></div>${LIKE.has(id)?'<p class="xs soft like">Photos show the kind of thing, not this exact place.</p>':''}
  <div class="title"><span class="tag"><i class="dot"></i>${CAT[p.k][0]}, ${esc(p.a)}</span><h1>${esc(p.n)}</h1><p class="jp" lang="ja">${esc(p.j)}</p><p class="hook">${esc(p.h)}</p></div>
- <div class="acts">${ext(maps(p.j+' '+p.ad,p.l),'Directions','btn go',ico.dir)}<button class="btn" data-taxi='${esc(JSON.stringify({j:p.j,ad:p.ad,n:p.n,tel:p.tel}))}'>${ico.taxi}Show driver</button>${p.tel?`<a class="btn" href="tel:${p.tel}">${ico.tel}Call</a>`:''}${p.w?ext(p.w,'Website','btn',ico.web):''}<button class="btn" data-save="${id}" aria-pressed="${sv}">${ico.save}${sv?'Saved':'Save'}</button></div>
- <div class="card pad"><dl class="facts">${p.hr?`<dt>Hours</dt><dd>${esc(p.hr)}</dd>`:''}${p.p?`<dt>Cost</dt><dd>${esc(p.p)}</dd>`:''}${p.book?`<dt>Book</dt><dd><b>${esc(p.book)}</b></dd>`:''}<dt>Effort</dt><dd>${FOOT[p.f]}</dd></dl></div>
+ <div class="acts">${ext(gmap(p),'Directions','btn go',ico.dir)}${p.c==='trips'?'':`<button class="btn" ${go('map',{id})}>${ico.pin}On the map</button>`}<button class="btn" data-taxi='${esc(JSON.stringify({j:p.j,ad:p.ad,n:p.n,tel:p.tel}))}'>${ico.taxi}Show driver</button>${p.tel?`<a class="btn" href="tel:${p.tel}">${ico.tel}Call</a>`:''}${p.w?ext(p.w,'Website','btn',ico.web):''}<button class="btn" data-save="${id}" aria-pressed="${sv}">${ico.save}${sv?'Saved':'Save'}</button></div>
+ <div class="card pad"><dl class="facts">${p.hr?`<dt>Hours</dt><dd>${esc(p.hr)}</dd>`:''}${p.p?`<dt>Cost</dt><dd>${esc(p.p)}</dd>`:''}${p.age?`<dt>Age</dt><dd><b>${esc(p.age)}</b></dd>`:''}${p.book?`<dt>Book</dt><dd><b>${esc(p.book)}</b></dd>`:''}<dt>Effort</dt><dd>${FOOT[p.f]}</dd></dl></div>
  <h2>Good to know</h2><div class="card pad"><ul class="tips">${p.t.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
  ${p.s?`<h2>The story</h2><div class="card storybox story"><p>${esc(p.s)}</p></div>`:''}
  ${st.length?`<h2>Read more</h2><div class="card">${st.map(storyLi).join('')}</div>`:''}
@@ -120,13 +139,27 @@ V('speak',()=>sign('話','Speak',{l:'<span>Tap a phrase to show it</span>',r:'<s
  :`<div class="card">${PHRASES[pg].i.map(phr).join('')}</div>`)
  +`<h2>Three that do most of the work</h2><div class="card pad"><ul class="tips"><li><b>Sumimasen</b> gets attention, says sorry, and says thanks.</li><li><b>Kore, kudasai</b>, while pointing, orders anything.</li><li><b>Daijōbu desu</b> with a small wave politely declines bags, receipts and refills.</li></ul></div>`);
 
+/* ---------- street food, drinks, convenience stores, pop, 18, tours ---------- */
+const th=(id,k)=>CREDITS[id]||(window.SLIDES&&SLIDES[id])?`<span class="thumb">${img(CREDITS[id]?id:SLIDES[id][0],k)}</span>`:`<span class="thumb"><span class="noim" style="height:100%">${k}</span></span>`;
+V('street',()=>sub('Street food','屋台',{c:'eat'})+`<p class="lead">${STREET.intro}</p><div class="stack">${STREET.items.map(f=>`<article class="card food" style="--c:var(--eat)">${shots(f.id).length?`<div class="fh">${slides(shots(f.id),'食')}</div>`:''}<div class="pad"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3>${f.n}</h3><span class="jp soft" lang="ja">${f.j}</span></div><span class="soft sm" style="white-space:nowrap">${f.p}</span></div><p style="margin-top:6px">${f.d}</p><p class="sm soft" style="margin-top:5px"><b>Where:</b> ${f.w}</p></div></article>`).join('')}</div><h2>At a festival</h2><div class="card pad"><p>${STREET.festival}</p></div><h2>Best streets for it</h2><div class="stack">${PLACES.filter(p=>p.sf).map(placeRow).join('')}</div>`);
+V('drinks',()=>sub('Drinks, decoded','飲',{c:'eat'})+`<p class="lead">Point at the can, find it here, know what you're in for.</p>`+DRINKS.map(g=>`<h2>${g.g}</h2><div class="card">${g.i.map(d=>`<div class="dr">${th(d.id,'飲')}<div><b>${d.n}</b> <span class="jp soft sm" lang="ja">${d.j}</span><p class="us"><span>Like</span> ${d.us}</p><p class="sm soft">${d.d}</p></div></div>`).join('')}</div>`).join('')+`<h2>Reading the can</h2><div class="card pad"><ul class="tips" style="--c:var(--eat)">${DRINKNOTES.map(t=>`<li>${t}</li>`).join('')}</ul></div>`);
+V('konbini',()=>sub('Convenience stores','便利店',{c:'shop'})+`<p class="lead">${KONBINI.intro}</p><div class="stack">${KONBINI.shops.map(k=>`<article class="card food">${shots(k.id).length?`<div class="fh">${slides(shots(k.id),'便')}</div>`:''}<div class="pad"><h3>${k.n} <span class="jp soft" lang="ja" style="font-weight:400">${k.j}</span></h3><p style="margin-top:6px"><b>Get:</b> ${k.best}</p><p class="sm soft" style="margin-top:6px">${k.also}</p><div class="acts" style="margin:12px 0 0">${ext(near(k.q),'Nearest '+k.n,'btn go',ico.dir)}</div></div></article>`).join('')}</div><h2>How it works</h2><div class="card pad"><ul class="tips" style="--c:var(--shop)">${KONBINI.how.map(t=>`<li>${t}</li>`).join('')}</ul></div>`);
+V('pop',()=>sub('Pop culture','推し',{c:'do'})+`<p class="lead">Half of what the world plays, watches and hums came from a few neighborhoods here.</p><div class="stack">${POP.map(p=>`<article class="card food" style="--c:var(--do)">${shots(p.id).length?`<div class="fh">${slides(shots(p.id),'推')}</div>`:''}<div class="pad"><h3>${p.n} <span class="jp soft" lang="ja" style="font-weight:400">${p.j}</span></h3><p style="margin-top:5px">${p.d}</p><ul class="tips" style="margin-top:8px">${p.try.map(t=>`<li>${t}</li>`).join('')}</ul><p style="margin-top:8px">${p.see.map(i=>`<button class="link" style="padding:6px 0;margin-right:16px" ${go('place',{id:i})}>${esc(P[i].n)}</button>`).join('')}</p></div></article>`).join('')}</div>`);
+V('eighteen',()=>sub('Fun at 18','十八',{c:'do'})+`<p class="lead">Old enough for most of it. Japan turns 20 into the big number, so here's who checks what.</p><div class="card pad"><table>${EIGHTEEN.rules.map(([a,b])=>`<tr><th>${a}</th><td style="text-align:left;padding-left:12px">${b}</td></tr>`).join('')}</table></div><h2>Start with these</h2><div class="stack">${EIGHTEEN.top.map(i=>placeRow(P[i])).join('')}</div><h2>Small ideas</h2><div class="card pad"><ul class="tips" style="--c:var(--do)">${EIGHTEEN.ideas.map(t=>`<li>${t}</li>`).join('')}</ul></div><p style="margin-top:14px"><button class="btn" style="width:100%" ${go('tours')}>Tours and classes</button></p>`);
+const tour=t=>`<a class="li" href="${t.u}" target="_blank" rel="noopener"><span class="g"><b>${t.n}</b><span class="soft">${t.d}</span><span class="soft" style="display:block;margin-top:2px">From ${t.p}, ${t.t}, rated ${t.r}${t.y?'. Good at 18':''}</span></span><span class="ch">›</span></a>`;
+V('tours',()=>sub('Tours and classes','券',{c:'do'})+`<div class="card pad"><ul class="tips" style="--c:var(--do)">${TOURS.pick.map(t=>`<li>${t}</li>`).join('')}</ul></div><h2>Tokyo, on Viator</h2><div class="card">${TOURS.tokyo.map(tour).join('')}</div><h2>Kyoto, on Viator</h2><div class="card">${TOURS.kyoto.map(tour).join('')}</div><h2>Airbnb Experiences</h2><div class="card">${TOURS.airbnb.map(([a,b,u])=>`<a class="li" href="${u}" target="_blank" rel="noopener"><span class="g"><b>${a}</b><span class="soft">${b}</span></span><span class="ch">›</span></a>`).join('')}</div><p class="sm soft" style="margin-top:14px">${TOURS.warn}</p><p class="xs soft" style="margin-top:8px">${TOURS.note}</p>`);
+/* ---------- flights (private) ---------- */
+const flight=f=>`<article class="card pad fl"><div class="row" style="justify-content:space-between"><b>${esc(f.n)}</b><span class="soft sm">${fmtD(f.d)}</span></div><div class="ft"><div><b>${esc(f.from)}</b><span>${esc(f.dep)}</span><small>${esc(f.fromn)}</small></div><svg viewBox="0 0 60 12" aria-hidden="true"><path d="M0 6h58M52 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg><div><b>${esc(f.to)}</b><span>${esc(f.arr)}</span><small>${esc(f.ton)}</small></div></div><p class="sm" style="margin-top:10px">${esc(f.arrd)}</p><dl class="facts" style="margin-top:12px">${f.facts.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><div class="acts" style="margin-bottom:0">${ext(f.track,'Live status','btn go')}<a class="btn" href="https://www.aa.com/reservation/view/find-your-reservation" target="_blank" rel="noopener">Manage on AA</a></div></article>`;
+V('flights',()=>sub('Our flights','空',{c:'night'})+(trip&&trip.flights?`<div class="stack">${trip.flights.map(flight).join('')}</div><h2>Good to know</h2><div class="card pad"><ul class="tips">${trip.flightTips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:needCode()));
+
 /* ---------- trains ---------- */
 let tc='tokyo';
 const loop=()=>{const st=[['Ueno',52,'JY05',1],['Akihabara',78,'JY03'],['Tokyo',104,'JY01',1],['Shimbashi',130,'JY29'],['Shinagawa',165,'JY25'],['Shibuya',222,'JY20',1],['Harajuku',248,'JY19'],['Shinjuku',276,'JY17',1],['Ikebukuro',316,'JY13']];
  const X=a=>180+118*Math.sin(a*Math.PI/180),Y=a=>150-108*Math.cos(a*Math.PI/180);
  return `<svg class="loop" viewBox="-34 14 428 272" role="img" aria-label="Simplified map: the green Yamanote loop with the orange Chuo Line crossing from Shinjuku to Tokyo"><ellipse cx="180" cy="150" rx="118" ry="108" fill="none" stroke="#80c241" stroke-width="11"/><path d="M${X(276)} ${Y(276)}C130 120 220 190 ${X(104)} ${Y(104)}" fill="none" stroke="#f15a22" stroke-width="7"/>${st.map(([n,a,c,h])=>{const x=X(a),y=Y(a),r=a<180;return `<circle cx="${x}" cy="${y}" r="${h?8:6}" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><text class="${h?'hub':''}" x="${x+(r?14:-14)}" y="${y+4}" text-anchor="${r?'start':'end'}">${n}</text>`}).join('')}<text x="180" y="112" text-anchor="middle" style="fill:var(--soft)">Yamanote loop, about 1 hour round</text></svg>`};
 V('trains',()=>sign('駅','Trains & taxis',{c:'shop',l:`<button ${go('setup',{id:'suica'})}>Suica setup</button>`,r:`<button ${go('setup',{id:'shinkansen'})}>Bullet train</button>`})
- +`<div class="card pad"><h3>Find a route</h3><div class="stack" style="margin-top:10px"><div><label class="f" for="rf">From</label><select id="rf"><option value="">Where I am now</option>${opts()}</select></div><div><label class="f" for="rt">To</label><select id="rt">${opts()}</select></div><button class="btn go" style="width:100%" data-route>${ico.dir}Show trains</button></div><p class="xs soft" style="margin-top:9px">Opens ${store.get('maps','g')==='a'?'Apple':'Google'} Maps with live times. Needs a signal.</p></div>
+ +`<div class="card pad" id="rfind">${rform()}</div>
+ <div class="acts"><button class="btn" ${go('map',{mode:'subway',city:tc})}>${ico.pin}Subway map</button>${ext(tc==='kyoto'?'https://www2.city.kyoto.lg.jp/kotsu/webguide/files/tikabusnavi/en_tikabusnavi_1.pdf':'https://www.tokyometro.jp/station/pdf/202305/202305_number_en.pdf','Official map (PDF)')}</div>
  <h2>How to ride, start to finish</h2><div class="card pad">${TRAINS.how.map(([a,b],i)=>`<div class="num"><i>${i+1}</i><div><b>${a}</b><p class="sm soft">${b}</p></div></div>`).join('')}</div>
  <h2>The lines you'll use</h2><div class="seg"><button aria-pressed="${tc==='tokyo'}" data-tc="tokyo">Tokyo</button><button aria-pressed="${tc==='kyoto'}" data-tc="kyoto">Kyoto</button></div>
  ${tc==='tokyo'?`<div class="card" style="margin-bottom:12px">${loop()}</div>`:''}<div class="card">${TRAINS.lines[tc].map(([c,n,col,d])=>`<div class="line"><span class="rd ${c.length>2?'w':''}" style="--lc:${col}">${c}</span><div><b>${n}</b><p class="sm soft">${d}</p></div></div>`).join('')}</div>
@@ -135,20 +168,63 @@ V('trains',()=>sign('駅','Trains & taxis',{c:'shop',l:`<button ${go('setup',{id
  <h2>On board</h2><div class="card pad"><ul class="tips">${TRAINS.rules.map(t=>`<li>${t}</li>`).join('')}</ul></div>
  <h2>Taxis</h2><div class="card pad"><ul class="tips">${TRAINS.taxi.map(t=>`<li>${t}</li>`).join('')}</ul></div>
  <h2>Narita to Tokyo</h2><div class="card pad"><ul class="tips">${TRAINS.airport.map(([a,b])=>`<li><b>${a}.</b> ${b}</li>`).join('')}</ul></div>`);
-const opts=()=>(trip?trip.stays.filter(s=>s.ad).map(s=>`<option value="${esc(s.ad)}">Home base, ${esc(s.city)}</option>`).join(''):'')+[['Stations & airports',[['東京駅','Tokyo Station'],['新宿駅','Shinjuku Station'],['渋谷駅','Shibuya Station'],['上野駅','Ueno Station'],['京都駅','Kyoto Station'],['大阪駅','Osaka Station'],['成田空港','Narita Airport'],['羽田空港','Haneda Airport']]],...[['tokyo','Tokyo'],['kyoto','Kyoto'],['trips','Day trips']].map(([c,n])=>[n,PLACES.filter(p=>p.c===c).map(p=>[p.j+' '+p.ad,p.n])])].map(([g,o])=>`<optgroup label="${g}">${o.map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join('')}</optgroup>`).join('');
+/* stations: merge the same name on different lines */
+const STN=(()=>{const o=[];for(const L of LINES)L.st.forEach((x,i)=>{let s=o.find(s=>s.ci===L.ci&&s.n.toLowerCase()===x[0].toLowerCase()&&km(s.l,[x[3],x[4]])<.7);if(!s)o.push(s={n:x[0],j:x[1],ci:L.ci,l:[x[3],x[4]],lines:[]});if(!s.lines.some(l=>l.L===L))s.lines.push({c:L.c,n:L.n,num:x[2],col:L.col,L,i})});return o})();
+const fold=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\u3040-\u9fff]+/g,' ').trim();
+const walk=k=>Math.max(1,Math.round(k*1.25/4.7*60));
+const INDEX=()=>INDEX.c&&INDEX.t===trip?INDEX.c:(INDEX.t=trip,INDEX.c=[...(trip?trip.stays.filter(s=>s.l).map(s=>({n:'Our Airbnb, '+s.city,s:s.e||'',q:s.e||s.ad,l:s.l,ci:s.city.toLowerCase(),w:5})):[]),
+ ...STN.map(x=>({n:x.n,s:'Station',b:x.lines,q:`${x.n.replace(/ \(.*| '.*/,'')} Station, ${CITYN[x.ci]}`,l:x.l,ci:x.ci,w:3+Math.min(x.lines.length,6)/3,st:x,a:x.j+' '+x.lines.map(l=>l.num).join(' ')})),
+ ...FARST.map(x=>({n:x[0],s:'Station or airport',q:x[0].replace(/ \(.*/,'')+(/Airport/.test(x[0])?'':' Station')+', Japan',l:[x[3],x[4]],ci:'far',w:3,a:x[1]})),
+ ...PLACES.map(p=>({n:p.n,s:`${CAT[p.k][0]}, ${p.a}`,q:ename(p),l:p.l,ci:p.c==='trips'?'far':p.c,w:2,a:p.j+' '+(p.e||'')}))].map(x=>({...x,f:fold(x.n),fa:fold(x.a||'')})));
+const R={from:null,to:null,open:''};
+const find=n=>n&&(typeof n==='object'?n:INDEX().find(x=>x.n===n));
+function suggest(q){q=fold(q);const I=INDEX();if(!q){const nr=here?STN.map(x=>[km(here,x.l),x]).sort((a,b)=>a[0]-b[0]).filter(x=>x[0]<4).slice(0,3).map(([,x])=>I.find(i=>i.st===x)):[];return[...I.filter(x=>x.w===5),...nr,...(nr.length?[]:['Tokyo','Shinjuku','Shibuya','Ueno','Ginza','Kyoto'].map(n=>I.find(x=>x.n===n)))].filter(Boolean)}
+ return I.map(x=>{const a=x.f.startsWith(q)?6:(' '+x.f).includes(' '+q)?4:x.f.includes(q)?2:x.fa.includes(q)?1.5:0;return[a&&a+x.w/3-x.f.length/200,x]}).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,7).map(x=>x[1])}
+const badges=b=>`<span class="bds">${b.slice(0,6).map(l=>`<i style="--lc:${l.col}">${esc(l.num||l.c)}</i>`).join('')}</span>`;
+const opt=(x,w,i)=>`<button role="option" class="op" data-pick="${w}" data-i="${INDEX().indexOf(x)}"><span><b>${esc(x.n)}</b><small>${esc(x.s)}${here&&km(here,x.l)<60?`, ${km(here,x.l)<1.6?walk(km(here,x.l))+' min walk':km(here,x.l).toFixed(1)+' km'}`:''}</small></span>${x.b?badges(x.b):''}</button>`;
+const nearest=()=>here?STN.map(x=>[km(here,x.l),x]).sort((a,b)=>a[0]-b[0])[0]:null;
+function rform(){const n=nearest(),f=find(R.from),t=find(R.to),fv=R.from==='here'?'Where I am now':f?f.n:'';
+ return `<h3>Find trains</h3><p class="sm soft" style="margin-top:3px">${n&&n[0]<4?`You're near <b>${esc(n[1].n)}</b>, ${walk(n[0])} min walk ${badges(n[1].lines)}`:here?'You\'re not near a station in the guide yet.':`<button class="link" data-loc>Use my location</button> to start from where you are.`}</p>
+ ${[['from','From',fv],['to','To',t?t.n:'']].map(([w,l,v])=>`<div class="cb"><label class="f" for="r${w}">${l}</label><input id="r${w}" data-cb="${w}" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="l${w}" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Type a station or place" value="${esc(v)}"><div class="ops" id="l${w}" role="listbox" hidden></div></div>`).join('')}
+ <button class="btn" data-swap style="width:100%;margin-top:10px">Swap</button>
+ <div id="rout" aria-live="polite">${routeOut()}</div>`}
+/* offline route: cheapest path over the station graph, with a cost for changing trains */
+function route(a,b){const ci=a.ci;if(ci!==b.ci||!CITYN[ci]||ci==='trips')return null;const direct=walk(km(a.l,b.l));const N=STN.filter(s=>s.ci===ci),acc=x=>x.st?[[x.st,0]]:N.map(s=>[s,walk(km(x.l,s.l))]).sort((p,q)=>p[1]-q[1]).slice(0,4),S0=acc(a),E0=new Map(acc(b));
+ const D=new Map(),key=(s,l)=>N.indexOf(s)+'|'+l.L.n,Q=[];const push=(d,s,l,prev,w)=>{const k=key(s,l);if(!(D.has(k)&&D.get(k).d<=d)){const o={d,s,l,prev,w,k};D.set(k,o);Q.push(o)}};
+ S0.forEach(([s,w])=>s.lines.forEach(l=>push(w+3,s,l,null,w)));let best=null;
+ while(Q.length){let m=0;for(let i=1;i<Q.length;i++)if(Q[i].d<Q[m].d)m=i;const o=Q.splice(m,1)[0];if(D.get(o.k)!==o)continue;if(best&&o.d>=best.t)break;
+  if(E0.has(o.s)){const t=o.d+E0.get(o.s);if(!best||t<best.t)best={t,o,w:E0.get(o.s)}}
+  const st=o.l.L.st,n=st.length;[-1,1].forEach(k=>{let i=o.l.i+k;if(o.l.L.loop)i=(i+n)%n;if(i<0||i>=n)return;const s=N.find(s=>s.lines.some(l=>l.L===o.l.L&&l.i===i));if(s)push(o.d+km(o.s.l,s.l)/34*60+.9,s,s.lines.find(l=>l.L===o.l.L&&l.i===i),o)});
+  o.s.lines.forEach(l=>l.L!==o.l.L&&push(o.d+6,o.s,l,o));
+  N.forEach(s=>{if(s!==o.s){const k=km(o.s.l,s.l);if(k<.35)s.lines.forEach(l=>push(o.d+5+walk(k),s,l,o,walk(k)))}})}
+ if(!best||direct<=Math.min(18,best.t))return{walk:direct};
+ const P_=[];for(let o=best.o;o;o=o.prev)P_.unshift(o);const legs=[];P_.forEach(o=>{const g=legs[legs.length-1];if(g&&g.l.L===o.l.L){g.to=o.s;g.e=o.l;g.p.push(o.l.i)}else legs.push({l:o.l,from:o.s,to:o.s,e:o.l,p:[o.l.i],w:o.w})});
+ return{t:Math.round(best.t),legs:legs.filter(g=>g.from!==g.to),w0:P_[0].w||0,w1:best.w}}
+function toward(g){const L=g.l.L,st=L.st,n=st.length,up=g.p.length>1?((g.p[1]-g.p[0]+n)%n===1):1;if(L.loop){const q=st[(g.p[g.p.length-1]+(up?3:-3)+n)%n];return q[0]}return st[up?n-1:0][0]}
+function routeOut(){const f=R.from==='here'?(here&&{n:'you',l:here,ci:here[1]>138?'tokyo':'kyoto'}):find(R.from),t=find(R.to);if(!t)return '';
+ const g=store.get('maps','g')==='a'?`https://maps.apple.com/?${f&&R.from!=='here'?`saddr=${f.l.join(',')}&`:''}daddr=${t.l.join(',')}&dirflg=r`:`https://www.google.com/maps/dir/?api=1${f&&R.from!=='here'?`&origin=${encodeURIComponent(f.q)}`:''}&destination=${encodeURIComponent(t.q)}&travelmode=transit&hl=en`;
+ const r=f&&route(f,t);let h='';
+ if(r&&r.walk)h=`<p><b>Walk it.</b> About ${r.walk} minutes, quicker than the train.</p>`;
+ else if(r)h=`<p class="sm soft">About ${r.t} minutes door to door${r.legs.length>1?`, ${r.legs.length-1} change${r.legs.length>2?'s':''}`:', no changes'}. Works offline.</p>${r.w0?`<p class="sm">Walk ${r.w0} min to <b>${esc(r.legs[0].from.n)}</b></p>`:''}${r.legs.map(g=>`<div class="leg" style="--lc:${g.l.col}"><span class="rd ${(g.l.num||g.l.c).length>3?'w':''}">${esc(g.l.num||g.l.c)}</span><div><b>${esc(g.from.n)}</b><p class="sm">${esc(g.l.n)}, toward ${esc(toward(g))}<br>${g.p.length-1} stop${g.p.length>2?'s':''}</p><b>${esc(g.to.n)}</b> <span class="soft sm">${esc(g.e.num||'')}</span></div></div>`).join('')}${r.w1?`<p class="sm">Walk ${r.w1} min to <b>${esc(t.n)}</b></p>`:''}`;
+ else if(f&&f.ci!=='far'&&t.ci!=='far'&&f.ci!==t.ci)h=`<p><b>Bullet train.</b> Tokyo and Kyoto are about 2 hours 15 minutes apart on a Nozomi.</p><p style="margin-top:6px"><button class="link" ${go('setup',{id:'shinkansen'})}>How to book it</button></p>`;
+ else if(!f)h='<p class="sm soft">Add where you\'re starting to see a route here.</p>';
+ return `<div class="rres">${h}<a class="btn go" style="width:100%;margin-top:12px" href="${esc(g)}" target="_blank" rel="noopener">${ico.dir}Live times in ${store.get('maps','g')==='a'?'Apple':'Google'} Maps</a></div>`}
+const redraw=()=>{const e=$('#rfind');if(e)e.innerHTML=rform()};
+const locate=quiet=>new Promise(ok=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{here=[p.coords.latitude,p.coords.longitude];store.set('geo',1);ok(true)},()=>{quiet||toast('Turn on location for this app in Settings, Privacy');ok(false)},{maximumAge:3e4,timeout:1e4}):ok(false));
+V.after.trains=()=>{if(store.get('geo'))locate(1).then(k=>{if(k&&S.p==='trains'&&!document.activeElement?.dataset?.cb){if(!R.from&&nearest()[0]<4)R.from='here';redraw()}})};
 
 /* ---------- guide hub ---------- */
 const prog=s=>{const d=sets('done');return s.steps.filter(x=>d.has(s.id+':'+x[0])).length};
 const li=(k,t,d,g,c)=>`<button class="li" ${g} ${c?`style="--c:var(--${c})"`:''}><span class="ic" lang="ja">${k}</span><span class="g"><b>${t}</b><span class="soft">${d}</span></span><span class="ch">›</span></button>`;
 V('guide',()=>sign('帖','Guide',{l:'<span></span>',r:`<button ${go('about')}>Settings</button>`})
- +`<div class="card">${trip?li('約','What to book, and when','The dates tickets go on sale',go('book'),'brand'):''}${li('食','Eat and drink','What not to miss, and how to eat it',go('food'),'eat')}${li('買','Only in Japan','Stationery, watches, crafts, fun',go('shop'),'shop')}${li('礼','Being a good guest','Etiquette, in short cards',go('etiquette'),'do')}${li('史','Stories','The history under your feet',go('stories'),'night')}${li('桜','Cherry blossoms','Early trees, timing and manners',go('blossoms'),'brand')}${li('祭','Festivals and events','What\'s on during your dates',go('events'),'brand')}${li('円','Money','Converter, tax refund, what things cost',go('money'),'shop')}${li('助','Emergency and health','Numbers, phrases, earthquakes',go('help'),'brand')}</div>
+ +`<div class="card">${trip?li('約','What to book, and when','The dates tickets go on sale',go('book'),'brand'):''}${trip?li('宿','Home bases','Where we sleep, with maps and photos',go('bases'),'brand'):''}${trip&&trip.flights?li('空','Our flights','Times, seats and bags',go('flights'),'night'):''}${li('食','Eat and drink','What not to miss, and how to eat it',go('food'),'eat')}${li('屋','Street food','What to try, and where',go('street'),'eat')}${li('飲','Drinks, decoded','Every brand and its closest US match',go('drinks'),'eat')}${li('便','Convenience stores','7-Eleven, Lawson and FamilyMart',go('konbini'),'shop')}${li('買','Shopping','Stationery, watches, vintage, crafts, fun',go('shop'),'shop')}${li('推','Pop culture','Anime, games, idols, monsters',go('pop'),'do')}${li('夜','Fun at 18','The rules, and the best of it',go('eighteen'),'do')}${li('券','Tours and classes','Worth booking on Viator and Airbnb',go('tours'),'do')}${li('礼','Being a good guest','Etiquette, in short cards',go('etiquette'),'do')}${li('史','Stories','The history under your feet',go('stories'),'night')}${li('桜','Cherry blossoms','Early trees, timing and manners',go('blossoms'),'brand')}${li('祭','Festivals and events','What\'s on during your dates',go('events'),'brand')}${li('円','Money','Converter, tax refund, what things cost',go('money'),'shop')}${li('助','Emergency and health','Numbers, phrases, earthquakes',go('help'),'brand')}</div>
  <h2>Get set up</h2><p class="lead sm">Work through these before you fly. Your ticks stay on this phone.</p><div class="card">${SETUP.map(s=>{const n=prog(s);return `<button class="li" ${go('setup',{id:s.id})}><span class="g"><b>${s.n}</b><span class="soft">${s.when}</span></span><span class="${n===s.steps.length?'done':'soft sm'}">${n===s.steps.length?'Done':`${n}/${s.steps.length}`}</span></button>`}).join('')}</div>
  <h2>Videos worth your evening</h2><div class="card">${CREDITSRC.map(([t,c,u])=>`<a class="li" href="${u}" target="_blank" rel="noopener"><span class="g"><b>${esc(t)}</b><span class="soft">${esc(c)} on YouTube</span></span><span class="ch">›</span></a>`).join('')}</div>`);
 V('setup',({id})=>{const s=SETUP.find(x=>x.id===id),d=sets('done');return sub(s.n,s.j,{c:'shop'})+`<p class="hook" style="margin:0 0 6px">${s.why}</p><p class="soft sm" style="margin-bottom:16px">${s.when}. ${s.mins}.</p>
  <div class="card pad"><ul class="steps">${s.steps.map(([k,a,b],i)=>{const on=d.has(id+':'+k);return `<li><button role="checkbox" aria-checked="${on}" data-tick="${id}:${k}"><span class="box">${on?'✓':i+1}</span><span><b>${a}</b><span class="sm">${b}</span></span></button></li>`}).join('')}</ul></div>
  ${s.links.length?`<div class="acts">${s.links.map(([n,u])=>ext(u,n,'btn go')).join('')}</div>`:''}${s.tips.length?`<h2>Good to know</h2><div class="card pad"><ul class="tips">${s.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}`});
 V('food',()=>{const eaten=sets('eaten');return sub('Eat and drink','食',{c:'eat',l:`<span>${eaten.size} tried so far</span>`})+`<p class="lead">Tick them off as you go. Three stars means don't fly home without it.</p>`
- +FOOD.map(g=>`<h2>${g.g}</h2><div class="stack">${g.items.map(f=>`<article class="card food" style="--c:var(--eat)">${CREDITS[f.id]?img(f.id):''}<div class="pad"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3>${f.n}</h3><span class="jp soft" lang="ja">${f.j}</span> <span class="soft sm">${f.r}</span></div><span class="star" aria-label="${f.must} of 3 stars">${'★'.repeat(f.must)}</span></div><p style="margin-top:7px">${f.d}</p><p class="sm soft" style="margin-top:6px"><b>How:</b> ${f.how}</p><div class="acts" style="margin:12px 0 0"><button class="btn" data-eat="${f.id}" aria-pressed="${eaten.has(f.id)}">${eaten.has(f.id)?'Tried it ✓':'Mark as tried'}</button>${ext(near(f.j.split('・')[0]+' おすすめ'),'Find nearby')}</div></div></article>`).join('')}</div>`).join('')
+ +FOOD.map(g=>`<h2>${g.g}</h2><div class="stack">${g.items.map(f=>`<article class="card food" style="--c:var(--eat)">${CREDITS[f.id]?`<div class="fh">${slides(shots(f.id),'食')}</div>`:''}<div class="pad"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3>${f.n}</h3><span class="jp soft" lang="ja">${f.j}</span> <span class="soft sm">${f.r}</span></div><span class="star" aria-label="${f.must} of 3 stars">${'★'.repeat(f.must)}</span></div><p style="margin-top:7px">${f.d}</p><p class="sm soft" style="margin-top:6px"><b>How:</b> ${f.how}</p><div class="acts" style="margin:12px 0 0"><button class="btn" data-eat="${f.id}" aria-pressed="${eaten.has(f.id)}">${eaten.has(f.id)?'Tried it ✓':'Mark as tried'}</button>${ext(near(f.q||f.n.split(/[,&]/)[0]+' restaurant'),'Find nearby')}</div></div></article>`).join('')}</div>`).join('')
  +`<h2>How restaurants work</h2><div class="card pad"><ul class="tips" style="--c:var(--eat)">${EATHOW.map(t=>`<li>${t}</li>`).join('')}</ul></div><h2>Our picks</h2><div class="stack">${PLACES.filter(p=>p.k==='eat'||p.k==='night').map(placeRow).join('')}</div>`});
 V('shop',()=>sub('Only in Japan','買',{c:'shop',l:`<button ${go('setup',{id:'taxfree'})}>Tax-free rules</button>`,r:`<button ${go('money')}>Converter</button>`})
  +SHOPTHEMES.map(s=>`<h2>${s.n} <span class="jp soft" lang="ja" style="font-size:16px;font-weight:400">${s.j}</span></h2><div class="card food" style="--c:var(--shop)">${CREDITS[s.img]?img(s.img):''}<div class="pad"><p>${s.d}</p><ul class="tips" style="margin-top:8px">${s.buy.map(b=>`<li>${b}</li>`).join('')}</ul>${s.note?`<p class="sm soft" style="margin-top:8px">${s.note}</p>`:''}</div></div><div class="stack" style="margin-top:12px">${PLACES.filter(p=>p.g===s.g).map(placeRow).join('')}</div>`).join(''));
@@ -174,7 +250,25 @@ V('money',()=>{const r=rate();return sub('Money','円',{c:'shop'})+`<div class="
  <h2>Your own rate</h2><div class="card pad"><label class="f" for="rf2">Yen per dollar. Leave empty for the live rate.</label><input id="rf2" inputmode="decimal" value="${r.fix?r.r:''}" placeholder="${r.r.toFixed(1)}"></div>`});
 
 /* ---------- unlock, settings ---------- */
-V('unlock',()=>sub('Family code','鍵')+`<div class="card pad"><label class="f" for="code">Six words, in any case, with spaces or dashes</label><input id="code" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="word word word word word word"><button class="btn go" style="width:100%;margin-top:12px" data-unlock>Unlock our trip</button><p id="cerr" class="sm" role="alert" style="color:var(--brand);margin-top:8px"></p></div><p class="sm soft" style="margin-top:12px">Your dates and addresses are scrambled on the website and only open with this code. You enter it once per phone.</p>`);
+/* ---------- quick start: sign in, then add to the Home Screen ---------- */
+const UA=navigator.userAgent, iOS=/iP(hone|ad|od)/.test(UA)||(/Mac/.test(UA)&&navigator.maxTouchPoints>1), android=/Android/.test(UA);
+let asked=false, prompt_=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e});
+/* in a browser: sign in, then the install steps. Opened from the icon: only make sure we're signed in. */
+const gate=()=>!trip?!store.get('guest'):!standalone()&&(iOS||android)&&!store.get('noinstall');
+const pinbox=()=>`<label class="f" for="code" style="text-align:center">Family code, four numbers</label><input id="code" class="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="cerr"><p id="cerr" class="sm" role="alert" style="color:var(--see);min-height:22px;margin-top:8px;text-align:center"></p><button class="btn go" style="width:100%" data-unlock>Sign in</button>`;
+const shareI='<svg class="ii" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>',moreI='<svg class="ii" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',addI='<svg class="ii" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+function installSteps(){const v=+(UA.match(/Version\/(\d+)/)||[])[1]||0;
+ if(android)return[['Tap the browser menu',moreI+'at the top right'],['Tap <b>Add to Home screen</b> or <b>Install app</b>',addI],['Open <b>Tabi</b> from your Home Screen','']];
+ if(/CriOS|FxiOS|EdgiOS/.test(UA))return[['Tap the Share button',shareI+'in or beside the address bar'],['Scroll down and tap <b>Add to Home Screen</b>',addI],['Tap <b>Add</b>','Leave "Open as Web App" on if you see it.'],['Open <b>Tabi</b> from your Home Screen','']];
+ return[[v>=26?'Tap the three dots, then <b>Share</b>':'Tap the Share button',v>=26?moreI+'beside the address bar. If you see '+shareI+'already, tap that.':shareI+'at the bottom of Safari'],['Scroll down and tap <b>Add to Home Screen</b>',addI+'You may need to tap View More first.'],['Tap <b>Add</b>, top right','Leave "Open as Web App" switched on.'],['Open <b>Tabi</b> from your Home Screen','You\'ll stay signed in. If it asks, type the four numbers once more.']]}
+V('start',()=>{const alone=standalone(),n=trip?2:1;
+ return sign('旅',trip?'One more step':alone?'Welcome back':'Our Japan guide',{home:true})
+ +(alone||!(iOS||android)?'':`<ol class="prog" aria-label="Step ${n} of 2"><li class="${n===1?'on':'ok'}"><i>${n>1?'✓':'1'}</i>Sign in</li><li class="${n===2?'on':''}"><i>2</i>Add to Home Screen</li></ol>`)
+ +(!trip?`<div class="card pad"><h2 style="margin:2px 0 6px;text-align:center">${alone?'Sign in':'Start here'}</h2><p class="soft sm" style="text-align:center;margin-bottom:16px">${alone?'Just this once on this phone.':'The code adds our dates, flights, Airbnb and daily plan.'}</p>${pinbox()}</div><p style="text-align:center;margin-top:16px"><button class="link soft" style="padding:10px" data-guest>Look around without signing in</button></p>`
+ :`<div class="card pad"><h2 style="margin:2px 0 6px">Put Tabi on your Home Screen</h2><p class="soft sm">It opens full screen, works with no signal, and keeps the whole guide, maps and photos on your phone.</p>${prompt_?'<button class="btn go" style="width:100%;margin-top:14px" data-install>Install Tabi</button>':''}<ul class="steps" style="margin-top:8px">${installSteps().map(([a,b],i)=>`<li><div class="ins"><span class="box">${i+1}</span><span><span>${a}</span>${b?`<span class="sm soft">${b}</span>`:''}</span></div></li>`).join('')}</ul></div>
+ <p class="sm soft" style="text-align:center;margin-top:14px">${offline.ready?'Everything is saved on this phone.':'Do this on Wi-Fi the first time.'}</p><p style="text-align:center"><button class="link soft" style="padding:10px" data-noinstall>Not now, keep using the browser</button></p>`)});
+V('unlock',()=>sub('Sign in','鍵')+`<div class="card pad">${pinbox()}</div>`);
+async function pin(t){t.value=t.value.replace(/\D/g,'').slice(0,4);$('#cerr').textContent='';if(t.value.length===4)$('[data-unlock]').click()}
 V('about',()=>{const m=store.get('maps','g'),s=store.get('saver',false);return sub('Offline and settings','設定',{l:`<span>Version ${esc(window.TABI_V||'')}</span>`})+`<div class="card pad"><h3>${offline.ready?'Everything is saved on this phone':'Saving the guide to this phone'}</h3><p class="sm soft">${offline.ready?'All pages, photos and phrases work in airplane mode. Only live directions, websites, weather and exchange rates need a signal.':'Stay on Wi-Fi for a minute. After this it uses almost no data.'}</p><div class="bar"><i style="width:${offline.of?Math.round(offline.n/offline.of*100):0}%"></i></div></div>
  <h2>Settings</h2><div class="card pad"><label class="f">Open directions in</label><div class="seg"><button aria-pressed="${m==='g'}" data-maps="g">Google Maps</button><button aria-pressed="${m==='a'}" data-maps="a">Apple Maps</button></div>
  <label class="f">Live weather and exchange rate</label><div class="seg" style="margin:0"><button aria-pressed="${!s}" data-saver="0">On</button><button aria-pressed="${s}" data-saver="1">Off, save data</button></div></div>
@@ -184,10 +278,11 @@ V('about',()=>{const m=store.get('maps','g'),s=store.get('saver',false);return s
 
 /* ---------- router ---------- */
 function V(n,f){(V.m??={})[n]=f}
-const TABS=[['today','今','Today'],['explore','歩','Explore'],['speak','話','Speak'],['trains','駅','Trains'],['guide','帖','Guide']];
-const parent={place:'explore',events:'guide',book:'guide',setup:'guide',food:'guide',shop:'guide',etiquette:'guide',stories:'guide',story:'guide',help:'guide',money:'guide',unlock:'today',about:'guide'};
-function render(keep){const y=scrollY;const v=V.m[S.p]?S:{p:'today'};$('#app').innerHTML=V.m[v.p](v);
+const TABS=[['today','今','Today'],['map','地','Map'],['explore','歩','Explore'],['trains','駅','Trains'],['speak','話','Speak'],['guide','帖','Guide']];
+const parent={start:'today',flights:'guide',street:'guide',drinks:'guide',konbini:'guide',pop:'guide',eighteen:'guide',tours:'guide',blossoms:'guide',place:'explore',events:'guide',book:'guide',setup:'guide',food:'guide',shop:'guide',etiquette:'guide',stories:'guide',story:'guide',help:'guide',money:'guide',unlock:'today',about:'guide'};
+function render(keep){const y=scrollY;let v=V.m[S.p]?S:{p:'today'};if(gate()&&v.p!=='unlock')v={p:'start'};document.body.classList.toggle('bare',v.p==='start');document.body.classList.toggle('mapon',v.p==='map');$('#app').innerHTML=V.m[v.p](v);
  const cur=parent[v.p]||v.p;$('#tabs').innerHTML=TABS.map(([p,k,n])=>`<button data-tab="${p}" ${p===cur?'aria-current="page"':''}><span class="k" lang="ja" aria-hidden="true">${k}</span>${n}</button>`).join('');
+ V.after[v.p]&&V.after[v.p](v);
  scrollTo(0,keep===true?y:(typeof keep==='number'?keep:0))}
 function nav(s,replace){history.replaceState({...S,y:scrollY},'');S=s;history[replace?'replaceState':'pushState'](s,'');render()}
 addEventListener('popstate',e=>{if(!$('#sheet').hidden){closeSheet()}S=e.state||{p:'today'};render(S.y||0)});
@@ -215,16 +310,27 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,a')
  if(d.say)return say(d.say);
  if(d.show){const x=JSON.parse(d.show);return sheet(`<div class="huge" lang="ja">${esc(x.j)}</div><p style="margin-top:16px;font-size:20px">${esc(x.r)}</p><p class="soft" style="margin-top:4px">${esc(x.e)}</p><button class="btn go" style="margin-top:24px" data-say="${esc(x.j)}">${ico.play}Play aloud</button>`)}
  if(d.taxi){const x=JSON.parse(d.taxi);return sheet(`<p class="jp" lang="ja" style="font-size:20px">運転手さんへ<br>ここまでお願いします。</p><div class="huge" lang="ja" style="margin:20px 0 12px">${esc(x.j)}</div><div class="jp" lang="ja" style="font-size:24px;line-height:1.5">${esc(x.ad)}</div>${x.tel?`<p style="margin-top:12px;font-size:20px">${esc(x.tel.replace(/^\+81/,'0'))}</p>`:''}<p class="soft sm" style="margin-top:24px">${esc(x.n)}. The card says "Please take us here."</p>`)}
- if('route'in d){const f=$('#rf').value,t=$('#rt').value;const u=store.get('maps','g')==='a'?`https://maps.apple.com/?${f?`saddr=${encodeURIComponent(f)}&`:''}daddr=${encodeURIComponent(t)}&dirflg=r`:`https://www.google.com/maps/dir/?api=1${f?`&origin=${encodeURIComponent(f)}`:''}&destination=${encodeURIComponent(t)}&travelmode=transit`;return void open(u,'_blank','noopener')}
+ if('loc'in d){b.textContent='Finding you…';if(await locate())R.from='here';return redraw()}
+ if('swap'in d){[R.from,R.to]=[R.to,R.from==='here'?nearest()&&INDEX().find(x=>x.st===nearest()[1]).n:R.from];return redraw()}
+ if(d.pick){R[d.pick]=INDEX()[+d.i].n;redraw();if(d.pick==='from'&&!R.to)$('#rto').focus();return}
+ if('pad'in d)return;
  if(d.yen){yv=+d.yen;return render(true)}
  if(d.maps){store.set('maps',d.maps);return render(true)}
  if(d.saver){store.set('saver',d.saver==='1');live();return render(true)}
- if('unlock'in d){b.disabled=true;const ok=await unlock($('#code').value);if(ok){history.replaceState(S,'','#k='+store.get('code'));toast('Trip unlocked');nav({p:'today'},true)}else{b.disabled=false;$('#cerr').textContent='That code didn\'t open it. Check the spelling, and that you have a signal the first time.'}return}
+ if('unlock'in d){const c=$('#code');if(b.disabled||c.value.length<4)return void(c.focus());b.disabled=true;b.textContent='Checking…';await new Promise(r=>setTimeout(r,30));const ok=await unlock(c.value);if(ok){store.del('guest');store.del('relog');c.blur();S={p:'today'};history.replaceState(S,'','#k='+store.get('code'));toast('Signed in');render()}else{b.disabled=false;b.textContent='Sign in';c.value='';c.focus();$('#cerr').textContent=ok===null?'Can\'t reach the guide. Try again with a signal.':'That\'s not it. Try again.'}return}
+ if('guest'in d){store.set('guest',1);return render()}
+ if('noinstall'in d){store.set('noinstall',1);return render()}
+ if('install'in d){prompt_.prompt();prompt_=null;return}
  if('share'in d){const u=location.origin+location.pathname+'#k='+store.get('code','');if(navigator.share){try{await navigator.share({title:'Our Japan guide',text:'Our Japan guide. Open in Safari, then Share, Add to Home Screen.',url:u})}catch{}}else{await navigator.clipboard.writeText(u);toast('Link copied')}return}
  if('lock'in d){['trip','code','tripct'].forEach(store.del);trip=null;history.replaceState(S,'',location.pathname);toast('Trip removed from this phone');return nav({p:'today'})}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();if(e.key==='Enter'&&e.target.id==='code')$('[data-unlock]').click()});
-document.addEventListener('input',e=>{const t=e.target,n=()=>parseFloat(t.value.replace(/[^\d.]/g,''))||0,r=rate().r;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();if(e.key==='Enter'&&e.target.id==='code')$('[data-unlock]').click();if(e.key==='Enter'&&e.target.dataset.cb){const o=$('#l'+e.target.dataset.cb+' [data-pick]');o&&o.click()}});
+const ops=t=>{const w=t.dataset.cb,l=$('#l'+w),r=suggest(t.value===(R[w]==='here'?'Where I am now':(find(R[w])||{}).n)?'':t.value);l.innerHTML=(w==='from'?`<button role="option" class="op" data-loc><span><b>Where I am now</b><small>Uses your location</small></span></button>`:'')+(r.length?r.map(x=>opt(x,w)).join(''):'<p class="sm soft" style="padding:12px 14px">Nothing by that name. Try fewer letters.</p>');l.hidden=false;t.setAttribute('aria-expanded','true')};
+document.addEventListener('focusin',e=>{if(e.target.dataset.cb){ops(e.target);e.target.select()}});
+document.addEventListener('focusout',e=>{const w=e.target.dataset&&e.target.dataset.cb;if(w)setTimeout(()=>{const l=$('#l'+w);if(l&&document.activeElement!==$('#r'+w)){l.hidden=true}},250)});
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.op'))e.preventDefault()});
+document.addEventListener('scroll',e=>{const t=e.target;if(t.classList&&t.classList.contains('sl')){const i=Math.round(t.scrollLeft/t.clientWidth);$$('i',t.nextElementSibling).forEach((d,k)=>d.classList.toggle('on',k===i))}},true);
+document.addEventListener('input',e=>{if(e.target.dataset.cb)return ops(e.target);if(e.target.id==='code')return pin(e.target);const t=e.target,n=()=>parseFloat(t.value.replace(/[^\d.]/g,''))||0,r=rate().r;
  if(t.id==='q'){F.q=t.value;$('#list').innerHTML=list()}
  if(t.id==='jy'){yv=n();$('#us').value=(yv/r).toFixed(2)}
  if(t.id==='us'){yv=Math.round(n()*r);$('#jy').value=yv.toLocaleString('en-US')}
@@ -234,13 +340,16 @@ document.addEventListener('focusin',e=>{if(e.target.classList.contains('yen'))se
 
 /* ---------- private trip pack: AES-GCM, key stretched from the family code ---------- */
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const norm=c=>c.trim().toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
-async function unlock(code,pack){try{code=norm(code);if(!code)return false;pack=pack||await(await fetch('data/trip.enc.json')).json();
+const norm=c=>c.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+async function unlock(code,pack){try{code=norm(code);if(!code)return false;try{pack=pack||await(await fetch('data/trip.enc.json')).json()}catch{return null}
  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(pack.salt),iterations:pack.n},km,{name:'AES-GCM',length:256},false,['decrypt']);
  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(pack.iv)},key,b64(pack.ct));
  trip=JSON.parse(new TextDecoder().decode(pt));store.set('trip',trip);store.set('code',code);store.set('tripct',pack.iv);return true}catch{return false}}
-async function syncTrip(){const c=store.get('code');if(!c||!navigator.onLine||Date.now()-store.get('synced',0)<6*36e5)return;try{const p=await(await fetch('data/trip.enc.json',{cache:'no-cache',headers:{'x-fresh':'1'}})).json();store.set('synced',Date.now());if(p.iv!==store.get('tripct')&&await unlock(c,p)&&S.p==='today')render(true)}catch{}}
+/* the pack ships with each version, so check the saved copy on every start and the live one hourly */
+async function syncTrip(){const c=store.get('code');if(!c||!trip)return;const take=async p=>{if(!p||p.iv===store.get('tripct'))return;const k=await unlock(c,p);if(k){store.del('relog');if(S.p!=='start')render(true)}else if(k===false&&!store.get('relog')){store.set('relog',1);if(S.p==='today')render(true)}};
+ try{await take(await(await fetch('data/trip.enc.json')).json())}catch{}
+ if(navigator.onLine&&Date.now()-store.get('synced',0)>36e5)try{const p=await(await fetch('data/trip.enc.json',{cache:'no-cache',headers:{'x-fresh':'1'}})).json();store.set('synced',Date.now());await take(p)}catch{}}
 
 /* ---------- live extras: tiny, cached, optional ---------- */
 const WX=c=>c===0?'clear':c<3?'partly cloudy':c===3?'cloudy':c<50?'fog':c<60?'drizzle':c<70?'rain':c<80?'snow':c<85?'showers':c<87?'snow showers':'storms';
@@ -250,13 +359,19 @@ async function live(){if(store.get('saver',false)||!navigator.onLine)return;let 
  if(ch&&S.p==='today')render(true)}
 
 /* ---------- start ---------- */
-(async()=>{const m=location.hash.match(/k=([A-Za-z-]+)/);if(!m&&trip&&store.get('code'))history.replaceState(S,'','#k='+store.get('code'));else history.replaceState(S,'');render();
- if(m&&(!trip||norm(m[1])!==store.get('code')))if(await unlock(m[1]))render();
+(async()=>{S=history.state&&history.state.p?history.state:S;const m=location.hash.match(/k=([A-Za-z0-9-]+)/);if(!m&&trip&&store.get('code'))history.replaceState(S,'','#k='+store.get('code'));else history.replaceState(S,'');render(S.y||0);if(store.get('upd')){store.del('upd');toast('Updated to the latest guide')}
+ if(m&&(!trip||norm(m[1])!==store.get('code')))if(await unlock(m[1])){store.del('relog');render()}else if(!trip)history.replaceState(S,'',location.pathname);
  live();syncTrip();
  addEventListener('online',()=>{live();syncTrip()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S.p==='today')render(true);live();syncTrip()}});
  setInterval(()=>{if(S.p==='today'&&!document.hidden){const c=$$('.clock b');if(c.length){c[0].textContent=clock('Asia/Tokyo');c[1].textContent=clock(trip?trip.homeTz:'America/Chicago')}}},15e3);
- if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='cache'){const was=offline.ready;offline=e.data;if((offline.ready!==was||offline.n%10===0)&&(S.p==='today'||S.p==='about')&&document.activeElement===document.body)render(true)}});
+ if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let due=false;
+  /* a new version is fully downloaded before it takes over, so this reload works with no signal too */
+  const swap=()=>{if(!due)return;const a=document.activeElement;if(a&&/INPUT|SELECT/.test(a.tagName)||!$('#sheet').hidden)return void setTimeout(swap,3000);due=false;store.set('upd',1);history.replaceState({...S,y:scrollY},'');location.reload()};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){due=true;swap()}});
+  let seen=Date.now();const check=()=>{if(navigator.onLine&&!document.hidden&&Date.now()-seen>3e5){seen=Date.now();navigator.serviceWorker.getRegistration().then(r=>{r&&r.update().catch(()=>{});r&&r.active&&r.active.postMessage('fill')})}};
+  addEventListener('online',()=>{seen=0;check()});document.addEventListener('visibilitychange',check);setInterval(check,6e5);addEventListener('pageshow',e=>e.persisted&&check());
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='cache'){const was=offline.ready;offline=e.data;if((offline.ready!==was||offline.n%10===0)&&(S.p==='today'||S.p==='about')&&document.activeElement===document.body)render(true)}});
   try{await navigator.serviceWorker.register('sw.js');const r=await navigator.serviceWorker.ready;r.active&&r.active.postMessage('fill')}catch{}
   navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}
 })();
