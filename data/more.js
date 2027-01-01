@@ -224,6 +224,15 @@ window.DRINKS=[
  {id:'d_aquarius',n:'Aquarius',j:'アクエリアス',us:'Powerade (same company)',d:'Lighter and more lemony than Pocari. Everyone has a side.'},
  {id:'d_oronamin',n:'Oronamin C',j:'オロナミンC',us:'Flat-ish Red Bull in a medicine bottle',d:'Honey and vitamins. Small, brown, everywhere.'},
  {id:'d_lipovitan',n:'Lipovitan D',j:'リポビタンD',us:'5-hour Energy, gentler',d:'The original taurine shot, 1962. Has some caffeine. One a day.'}]},
+{g:'Travel recovery — the 7-Eleven shelf',i:[
+ {id:'d_alinamin',n:'Alinamin Night Recover',j:'アリナミンナイトリカバー',us:'A B-vitamin sleep shot',d:'The night bottle for jet lag. One small 50 mL bottle before bed, ages 15 and up. Not melatonin — B vitamins and glycine.'},
+ {id:'d_konjac',n:'Konjac Batake jelly, grape',j:'こんにゃく畑',us:'A fiber jelly pouch',d:'Fiber after too much ramen. Grape is the pick.'},
+ {id:'d_c1000',n:'C1000 Vitamin Lemon',j:'C1000 ビタミンレモン',us:'Vitamin C lemon water',d:'Vitamin C for the immune system on travel days.'},
+ {id:'d_kireto',n:'Kireto Lemon',j:'キレートレモン',us:'Another vitamin C lemon',d:'Same job as C1000 — pick whichever is on the shelf.'},
+ {id:'d_ukon',n:'Ukon no Chikara',j:'ウコンの力',us:'A turmeric shot',d:'Drink before or after alcohol. She also uses it after 20,000-step days.'},
+ {id:'d_hepalyse',n:'Hepalyse',j:'ヘパリーゼ',us:'A liver-support shot',d:'Hangover prevention and tired legs, per the reel.'},
+ {id:'d_chocola',n:'Chocola BB Royal',j:'チョコラBBロイヤル',us:'A collagen beauty drink',d:'Collagen and vitamins for airplane skin.'},
+ {id:'d_chocola_s',n:'Chocola BB Sparkling',j:'チョコラBBスパークリング',us:'Fizzy hyaluronic acid',d:'The sparkling sister to Royal — same skin-recovery job, with bubbles.'}]},
 {g:'Coffee',i:[
  {id:'d_boss',n:'BOSS',j:'ボス',us:'Starbucks Doubleshot can',d:'The pipe-smoking man. Black is 無糖, a bit sweet is 微糖. Comes hot in winter.'},
  {id:'d_georgia',n:'Georgia',j:'ジョージア',us:'Dunkin\' bottled coffee',d:'Made by Coca-Cola and named for its home state.'}]},
@@ -244,7 +253,7 @@ window.DRINKS=[
  {id:'d_strong',n:'Strong Zero',j:'ストロングゼロ',us:'White Claw Surge with less warning, 9%',d:'Tastes like lemon soda, adds up like vodka. One is plenty.'},
  {id:'d_onecup',n:'One Cup Ōzeki',j:'ワンカップ大関',us:'A single-serve box wine, but sake',d:'A glass jar of sake for the train. Keep the jar.'},
  {id:'d_hoppy',n:'Hoppy',j:'ホッピー',us:'Near beer you spike yourself',d:'Old-school izakaya drink: beer-flavored mixer plus a shot of shōchū.'}]}];
-window.DRINKNOTES=['The US match is our best guess at the flavor, not a recipe.','無糖 means no sugar. 微糖 means a little. ノンアルコール means no alcohol.','Chūhai and "sours" sit beside the juice and look like it. If the can says お酒 (alcohol), it is.','Under 20 and out at a bar? Ask for "non-arukōru no kakuteru". Most places make a good one.'];
+window.DRINKNOTES=['The US match is our best guess at the flavor, not a recipe.','The recovery drinks above come from @aii.japan — she holds each bottle up in the reel, so open it at the shelf to match the bottle: https://www.instagram.com/reel/DgslAHYTbca/','無糖 means no sugar. 微糖 means a little. ノンアルコール means no alcohol.','Chūhai and "sours" sit beside the juice and look like it. If the can says お酒 (alcohol), it is.','Under 20 and out at a bar? Ask for "non-arukōru no kakuteru". Most places make a good one.'];
 
 window.EIGHTEEN={rules:[['Alcohol and tobacco','20. No exceptions, and being with parents doesn\'t change it.'],['Nightclubs','20, with a passport at the door. Almost all of them.'],['Golden Gai and small bars','Each one decides. Ask before you sit down.'],['Izakaya','Fine with family. Order the non-alcoholic page.'],['Karaoke and arcades after 10pm','Fine at 18. Under-18s have to leave.'],['Samurai Restaurant','18, with proof of age.'],['Renting a go-kart','Needs a US license plus an International Driving Permit, bought from AAA before the trip.']],
  top:['dawn','samurairest','dome','retroarcade','karaokekan','batting','kabukichotower','shimokita','harajuku','shibuyasky','teamlab','gashapon','mandarake','donki','gearkyoto','manga','nintendokyoto','sumo'],
