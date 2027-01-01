@@ -209,3 +209,15 @@ window.EMERGENCY=[
 ['US Consulate, Osaka','06-6315-5900','+81663155900','Covers Kyoto, Osaka and Nara.']];
 window.QUAKE=['Indoors: drop, cover, hold on. Stay away from glass. Don\'t run outside.','Your phone may shriek before the shaking. That\'s the system working.','Modern buildings are designed to sway.','On the coast, go uphill at once and don\'t wait for a warning.','On a train, hold on. It stops by itself. Staff will guide you.','Afterwards check NHK World or the Safety tips app.'];
 window.CREDITSRC=[["Stop Following Old Japan Advice: 20 Tips for 2027","Hiro's Passport","https://youtu.be/SRl6OK_IyAQ"],["Tokyo Demystified: History, Neighborhoods & Trains","Bright Trip","https://www.youtube.com/watch?v=-XZwVgMJTpw&list=PLG1m6ZDkRb6Q"],["How to Eat in Tokyo","Bright Trip","https://www.youtube.com/watch?v=bjcnjiaDqkE"],["Tokyo's Train System, Explained","Bright Trip","https://www.youtube.com/watch?v=2Abrpfj3Aa4"],["Japan's Drinks, Explained","Bright Trip","https://www.youtube.com/watch?v=hpBF-CKI31I"]];
+window.BLOOM={
+ intro:'The famous pale trees flower in the last days of March. But Japan grows hundreds of kinds, and the impatient ones go first, in hot pink, with a fraction of the crowd.',
+ when:[
+  {n:'Yodo canal, Kyoto',t:'mid-Feb to mid-March',a:'2-14',b:'3-16'},
+  {n:'Ajisai-dōri, Tokyo',t:'early to mid-March',a:'3-3',b:'3-16'},
+  {n:'Chōtoku-ji, Kyoto',t:'from mid-March',a:'3-12',b:'3-25'},
+  {n:'Kyoto Gyoen weeping cherries',t:'opening mid-March',a:'3-16',b:'4-5'},
+  {n:'The main bloom, Tokyo and Kyoto',t:'late March to early April',a:'3-24',b:'4-9',main:1}],
+ note:'Usual timing. Warm winters pull it forward and cold snaps hold it back, by a week or more.',
+ see:['ajisaidori','gyoen','chotokuji','kyotogyoen','yodo'],
+ words:[['つぼみ','tsubomi','Still in bud'],['開花','kaika','Officially open: five or six flowers on the reference tree'],['五分咲き','gobu-zaki','Half out'],['満開','mankai','Full bloom, about a week after opening'],['花吹雪','hanafubuki','A blizzard of petals. Some people like this best'],['葉桜','hazakura','Gone to leaf']],
+ tips:['Look, photograph, lean in. Never pull a branch down or shake one; the trees are fragile.','Keep off the roots, and off the blue picnic sheets people have laid out to hold a spot.','Shops turn pink weeks before the trees do. Sakura mochi, sakura lattes and limited tins all sell out.','White or pink with a notch in each petal is cherry. Round petals tight against the branch are plum.']};
