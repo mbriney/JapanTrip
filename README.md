@@ -13,6 +13,7 @@ Open the site in Safari, tap Share, then Add to Home Screen. Open it once on Wi-
 | Places, shops, restaurants, day trips | `data/places.js` |
 | Setup steps, trains, food, phrases, etiquette, stories | `data/guide.js` |
 | Museums, nightlife, more shops, street food, drinks, pop culture, tours | `data/more.js` |
+| Local finds and insider tips | `data/gems.js` |
 | Subway lines and stations | `data/lines.js` |
 | Dates, flights, addresses, bookings, daily plan, events | `private/trip.json` (never committed) |
 
