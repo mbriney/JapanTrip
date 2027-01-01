@@ -94,6 +94,7 @@ Plan on most of the time going to research, not code.
 
 ## Log
 Newest first. One line for each release.
+- **2027-01-01** Tabelog download link in Apps worth having. Hikiniku to Come (added by Muse) given a score and hours.
 - **2027-01-01** Scores for everything, check-ins, Our score, Roll the dice, What's near me, Design my day, The story here. Added this playbook, `AGENTS.md` and `tools/check.mjs`. Photos for five places Muse added.
 - **2027-01-01** (Muse) Nakiryu ramen, Kinosaki Onsen, Takeda Castle, Kobe, and the self-drive night tour.
 - **2027-01-01** Local finds and what locals know.

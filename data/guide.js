@@ -76,8 +76,8 @@ window.SETUP=[
  ['b','Google Translate','Point the camera at a menu.'],
  ['c','Uber or GO','Both call ordinary licensed taxis. Great with tired legs.'],
  ['d','Safety tips','The government\'s earthquake alerts in English.'],
- ['e','Tabelog','Where locals rate restaurants. The scale is harsh: 3.5 is excellent, 4 is extraordinary.'],
- ['f','smartEX','Bullet train tickets on your phone.']],tips:[],links:[['Tabelog in English','https://tabelog.com/en/'],['Safety tips','https://www.jnto.go.jp/safety-tips/eng/app.html']]}
+ ['e','Tabelog','Where locals rate restaurants, now with an English app. The scale is harsh: 3.5 is excellent, 4 is extraordinary. Some places take bookings in the app. Free.'],
+ ['f','smartEX','Bullet train tickets on your phone.']],tips:[],links:[['Get Tabelog for iPhone','https://apps.apple.com/us/app/id6752922875'],['Tabelog website','https://tabelog.com/en/'],['Safety tips','https://www.jnto.go.jp/safety-tips/eng/app.html']]}
 ];
 
 window.TRAINS={
