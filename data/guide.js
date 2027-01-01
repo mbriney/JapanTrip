@@ -76,8 +76,8 @@ window.SETUP=[
  ['b','Google Translate','Point the camera at a menu.'],
  ['c','Uber or GO','Both call ordinary licensed taxis. Great with tired legs.'],
  ['d','Safety tips','The government\'s earthquake alerts in English.'],
- ['e','Tabelog','Where locals rate restaurants, now with an English app. The scale is harsh: 3.5 is excellent, 4 is extraordinary. Some places take bookings in the app. Free.'],
- ['f','smartEX','Bullet train tickets on your phone.']],tips:[],links:[['Get Tabelog for iPhone','https://apps.apple.com/us/app/id6752922875'],['Tabelog website','https://tabelog.com/en/'],['Safety tips','https://www.jnto.go.jp/safety-tips/eng/app.html']]}
+ ['e','Tabelog','Where locals rate restaurants. The scale is harsh: 3.5 is excellent, 4 is extraordinary.'],
+ ['f','smartEX','Bullet train tickets on your phone.']],tips:[],links:[['Tabelog in English','https://tabelog.com/en/'],['Safety tips','https://www.jnto.go.jp/safety-tips/eng/app.html']]}
 ];
 
 window.TRAINS={
@@ -218,7 +218,7 @@ window.BLOOM={
   {n:'Chōtoku-ji, Kyoto',t:'from mid-March',a:'3-12',b:'3-25'},
   {n:'Kyoto Gyoen weeping cherries',t:'opening mid-March',a:'3-16',b:'4-5'},
   {n:'The main bloom, Tokyo and Kyoto',t:'late March to early April',a:'3-24',b:'4-9',main:1}],
- note:'Usual timing. Warm winters pull it forward and cold snaps hold it back, by a week or more.',
- see:['ajisaidori','gyoen','chotokuji','kyotogyoen','yodo'],
+ note:'Usual timing. Warm winters pull it forward and cold snaps hold it back, by a week or more. First 2027 forecast (Dec 17, 2026): first bloom Mar 19, full bloom Mar 27 — this trip catches the opening days, not the peak.',
+ see:['ajisaidori','gyoen','chotokuji','kyotogyoen','yodo','chidorigafuchi','meguro','uenopark','sumida'],
  words:[['つぼみ','tsubomi','Still in bud'],['開花','kaika','Officially open: five or six flowers on the reference tree'],['五分咲き','gobu-zaki','Half out'],['満開','mankai','Full bloom, about a week after opening'],['花吹雪','hanafubuki','A blizzard of petals. Some people like this best'],['葉桜','hazakura','Gone to leaf']],
  tips:['Look, photograph, lean in. Never pull a branch down or shake one; the trees are fragile.','Keep off the roots, and off the blue picnic sheets people have laid out to hold a spot.','Shops turn pink weeks before the trees do. Sakura mochi, sakura lattes and limited tins all sell out.','White or pink with a notch in each petal is cherry. Round petals tight against the branch are plum.']};
