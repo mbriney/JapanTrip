@@ -14,6 +14,9 @@ Open the site in Safari, tap Share, then Add to Home Screen. Open it once on Wi-
 | Setup steps, trains, food, phrases, etiquette, stories | `data/guide.js` |
 | Museums, nightlife, more shops, street food, drinks, pop culture, tours | `data/more.js` |
 | Local finds and insider tips | `data/gems.js` |
+| Our 1 to 5 scores for everything | `data/scores.js` |
+| Opening hours and visit lengths the planner can read | `data/hours.js` |
+| Neighborhood stories and historic spots | `data/around.js` |
 | Subway lines and stations | `data/lines.js` |
 | Dates, flights, addresses, bookings, daily plan, events | `private/trip.json` (never committed) |
 
@@ -21,11 +24,21 @@ After any change:
 
 ```
 node tools/seal.mjs     # only if private/trip.json changed
+node tools/check.mjs    # finds missing scores, hours, photos and broken links between files
 node tools/build.mjs    # always: refreshes the offline cache version
 git add -A && git commit -m "Update guide" && git push
 ```
 
 Installed phones check for a new version when opened, when they come back to the front and every hour, then refresh the pages, photos and trip details by themselves.
+
+## What it does
+`app.js` is the guide: pages, search, train finder, phrases, money, sign-in. `mapview.js` draws the maps. `plan.js` holds check-ins, Our score, Roll the dice, What's near me, Design my day and The story here.
+
+Check-ins live on each phone (`tabi.been`). They drive the stats page and keep finished places out of the dice, the nearby list and day plans.
+
+## More to read
+- `PLAYBOOK.md`: how and why this was built, and how to make the next city guide from it. Update it with every feature.
+- `AGENTS.md`: rules for the AI assistants that edit this repo.
 
 ## Maps
 `map/*.pmtiles` are small OpenStreetMap extracts (via Protomaps) of Tokyo and Kyoto with English labels, drawn by MapLibre in `mapview.js`. The subway map is our own drawing from station data, so it works offline.
