@@ -65,6 +65,10 @@ window.PLACES=[
 {id:'akihabara',c:'tokyo',k:'do',n:'Akihabara',j:'秋葉原',a:'Akihabara',ad:'東京都千代田区外神田1丁目',l:[35.6984,139.7731],hr:'Most shops 10:00–20:00',f:1,
  h:'Eight floors of arcades, retro games, model kits and capsule toys.',
  t:["Super Potato for retro consoles, Radio Kaikan for figures, Yodobashi Camera for everything else.","Sunday afternoons the main street usually closes to cars.","Bring ¥100 coins for the gachapon machines."]},
+{id:'jdmtour',c:'tokyo',k:'do',n:'JDM Tour — Self-Drive Night Drive',j:'JDM TOUR',a:'Haneda',ad:'東京都大田区東糀谷3丁目9-17',l:[35.5534,139.7426],w:'https://jdmtour.com/jdm/jdm-car12/',hr:'Fri–Sun 16:00–20:00; Mon–Thu 17:00–21:00 (4 hours)',p:'From ¥80,000 per vehicle; R34 GT-R V-Spec ¥150,000',f:1,book:'Book ahead; free cancellation up to 1 day before',
+ h:'You drive a GT-R through Tokyo at night, in convoy, past Shibuya and over Rainbow Bridge.',
+ t:["Luke can't drive this one — the driver must be 23 or older, with a 1949 Convention International Driving Permit, a physical license and a passport — so Matt would drive and Luke rides along.","The route runs Shibuya Crossing, the Wangan Expressway, Rainbow Bridge, a Tokyo Tower photo stop and Daikoku Parking Area.","Daikoku is a public rest area, not a show: the meet, the cars and access aren't guaranteed.","Nearest station is Otorii on the Keikyu Line, 5 stops from Shinagawa, then a short walk."],
+ s:"Daikoku Parking Area is the spiritual home of Tokyo car culture — a rest stop on the Bayshore Route where owners bring their cars out at night. This tour puts you in the middle of it, behind the wheel of the cars the scene is built around."},
 // ---------- TOKYO: SHOP
 {id:'itoya',c:'tokyo',k:'shop',g:'paper',n:'Ginza Itoya',j:'銀座 伊東屋',a:'Ginza',ad:'東京都中央区銀座2丁目7-15',l:[35.6729,139.7678],tel:'+81335618311',w:'https://www.ito-ya.co.jp/',hr:'10:00–20:00, Sun & holidays to 19:00',f:1,img:'ginza',
  h:'The stationery cathedral. Twelve floors under a giant red paperclip.',
