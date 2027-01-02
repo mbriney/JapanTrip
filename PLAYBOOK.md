@@ -45,6 +45,7 @@ What made it better than a list of links:
 | What's near me | You're here anyway: what else is close, open and not done? | `plan.js` near |
 | Design my day | A whole day around hours, travel, meals, rain and what's left | `plan.js` day |
 | The story here | What's the deal with this neighborhood? What happened on this corner? | `plan.js` around, `data/around.js` |
+| Photos to get | About 20 shots worth planning for, each with a spot, a light and a way to fit everyone in | `plan.js` photos, `data/photos.js` |
 | Self-updating app | The family never has to reinstall | `sw.tpl.js`, `tools/build.mjs` |
 
 ## How it's made
@@ -70,9 +71,10 @@ Plan on most of the time going to research, not code.
 7. **Map.** Cut a small area from a Protomaps build. Around 5 to 15 MB per city is fine to save on a phone.
 8. **Language, food, etiquette, emergencies.** Replace all of it. Get the emergency numbers from the government's own page.
 9. **Change what's Japan-only.** Search the code for `Asia/Tokyo`, `tokyo`, `kyoto`, `JPY`, `ja-JP`, `Airbnb`, `CITY`, `CITYN`, `KMID` and `TST`.
-10. **Look.** Pick one thing from the place and season and carry it through. Ours is a station sign in blossom time.
-11. **Photos last,** once the list has settled.
-12. **Test** light and dark, with the network off, and on a real phone.
+10. **Photos to get.** About 20, no more. For each: where to stand, which light, framing, phone and camera settings, how to get the whole family in, and the rule people break there. Look the rules up fresh: they change every year. Change the sunrise place in `TST` and `KMID`.
+11. **Look.** Pick one thing from the place and season and carry it through. Ours is a station sign in blossom time.
+12. **Pictures last,** once the list has settled.
+13. **Test** light and dark, with the network off, and on a real phone.
 
 ## Lessons
 - Check every place is still open. Good lists on the web are full of closed shops.
@@ -82,6 +84,9 @@ Plan on most of the time going to research, not code.
 - Link maps in English (`hl=en`) and by name, with coordinates as the backup.
 - iPhone apps saved to the Home Screen start signed out. Put the code in the link so it carries over.
 - A phone that has the app installed only updates when the service worker file changes. So: always build.
+- Sunrise and sunset can be worked out on the phone in a few lines, so they work offline for any date.
+- Some famous photo lanes now ask for permission first. We list where not to shoot next to where to shoot.
+- When Commons search is down, its categories still load.
 - Commons and Wikipedia slow you down if you ask for too much. Ask in batches and wait.
 - The planner was tested by making hundreds of days and checking each one for closed doors, impossible travel and repeats. Then read a few by eye. The eye found two dinners in one evening; the test didn't.
 - Write like a friend who's been there. Short, specific and honest about what to skip.
@@ -94,6 +99,7 @@ Plan on most of the time going to research, not code.
 
 ## Log
 Newest first. One line for each release.
+- **2027-01-02** Photos to get: 22 shots with sunrise and sunset times, in What's near me, Design my day and Our score.
 - **2027-01-01** Tabelog download link in Apps worth having. Hikiniku to Come (added by Muse) given a score and hours.
 - **2027-01-01** Scores for everything, check-ins, Our score, Roll the dice, What's near me, Design my day, The story here. Added this playbook, `AGENTS.md` and `tools/check.mjs`. Photos for five places Muse added.
 - **2027-01-01** (Muse) Nakiryu ramen, Kinosaki Onsen, Takeda Castle, Kobe, and the self-drive night tour.

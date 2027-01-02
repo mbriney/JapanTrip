@@ -2,7 +2,7 @@
 import{readFileSync as R,writeFileSync as W,readdirSync as D,existsSync as X}from'node:fs';import{createHash}from'node:crypto';
 process.chdir(new URL('..',import.meta.url).pathname);
 const h=b=>createHash('sha256').update(b).digest('hex').slice(0,8);
-const shell=['index.html','styles.css','app.js','mapview.js','plan.js','data/places.js','data/guide.js','data/more.js','data/gems.js','data/scores.js','data/hours.js','data/around.js','data/lines.js','data/credits.js','manifest.webmanifest','icons/apple-touch-icon.png','icons/icon-192.png',...(X('data/trip.enc.json')?['data/trip.enc.json']:[])];
+const shell=['index.html','styles.css','app.js','mapview.js','plan.js','data/places.js','data/guide.js','data/more.js','data/gems.js','data/scores.js','data/hours.js','data/around.js','data/photos.js','data/lines.js','data/credits.js','manifest.webmanifest','icons/apple-touch-icon.png','icons/icon-192.png',...(X('data/trip.enc.json')?['data/trip.enc.json']:[])];
 const walk=d=>D(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+'/'+e.name):[d+'/'+e.name]);
 // saved for offline in this order: lead photos, map, then slideshow photos (img/s)
 const files=[...walk('img').filter(f=>f.endsWith('.webp')&&!f.startsWith('img/s/')).sort(),...walk('lib').filter(f=>/\.(js|css)$/.test(f)),...walk('map').sort(),...(X('img/s')?walk('img/s').sort():[])];

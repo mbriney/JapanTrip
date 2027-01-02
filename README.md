@@ -17,6 +17,7 @@ Open the site in Safari, tap Share, then Add to Home Screen. Open it once on Wi-
 | Our 1 to 5 scores for everything | `data/scores.js` |
 | Opening hours and visit lengths the planner can read | `data/hours.js` |
 | Neighborhood stories and historic spots | `data/around.js` |
+| Photos to get: where to stand, when, and the rules | `data/photos.js` |
 | Subway lines and stations | `data/lines.js` |
 | Dates, flights, addresses, bookings, daily plan, events | `private/trip.json` (never committed) |
 
@@ -32,7 +33,7 @@ git add -A && git commit -m "Update guide" && git push
 Installed phones check for a new version when opened, when they come back to the front and every hour, then refresh the pages, photos and trip details by themselves.
 
 ## What it does
-`app.js` is the guide: pages, search, train finder, phrases, money, sign-in. `mapview.js` draws the maps. `plan.js` holds check-ins, Our score, Roll the dice, What's near me, Design my day and The story here.
+`app.js` is the guide: pages, search, train finder, phrases, money, sign-in. `mapview.js` draws the maps. `plan.js` holds check-ins, Our score, Roll the dice, What's near me, Design my day, The story here and Photos to get.
 
 Check-ins live on each phone (`tabi.been`). They drive the stats page and keep finished places out of the dice, the nearby list and day plans.
 
