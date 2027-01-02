@@ -46,6 +46,8 @@ What made it better than a list of links:
 | Design my day | A whole day around hours, travel, meals, rain and what's left | `plan.js` day |
 | The story here | What's the deal with this neighborhood? What happened on this corner? | `plan.js` around, `data/around.js` |
 | Photos to get | About 20 shots worth planning for, each with a spot, a light and a way to fit everyone in | `plan.js` photos, `data/photos.js` |
+| On the plane | A reel everyone swipes through on the flight: the app, landing, logistics, manners, phrases, a short quiz. Photos drift, and small drawings act out the gate, the bow, the chopsticks | `plane.js`, `data/plane.js` |
+| Weird and wonderful | The stories you retell: odd museums, strange shrines, a cursed head | `data/weird.js`, mark `wd:1` |
 | Live opening hours | Holidays and odd closing days; our hours are typed in once | `live.js`, needs `private/google-key.txt` |
 | Rainy-day page | Best things under a roof, with the week's rain | `live.js` rain |
 | Our journal | Photos and a line on each check-in, saved as one file to keep | `journal.js` |
@@ -103,6 +105,7 @@ Plan on most of the time going to research, not code.
 
 ## Log
 Newest first. One line for each release.
+- **2027-01-02** On the plane: a swipe-through guide for the flight. Weird and wonderful: 16 new odd places, a filter in Explore and a choice on the dice.
 - **2027-01-02** Live opening hours (waiting for a Google key), rainy-day page, photos and notes on check-ins, Our journal. Roll the dice picks by type and by the city you're in. The back button stays as you scroll. Pictures on tours and classes. `tools/check.mjs` now catches two scripts using the same name.
 - **2027-01-02** Step-by-step for adding a place in `AGENTS.md`, and `tools/photo.py` for photos.
 - **2027-01-02** Photos to get: 22 shots with sunrise and sunset times, in What's near me, Design my day and Our score.

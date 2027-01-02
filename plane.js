@@ -1,0 +1,46 @@
+/* On the plane: full-screen cards you swipe through, like a reel. Words live in data/plane.js. Works offline. */
+const plS=()=>({i:0,m:0,...store.get('plane',{})});
+let plA={};
+const PICKS=['sensoji','teamlab','shibuyasky','fushimi','kiyomizu','ghibli','nintendo','gotokuji','akihabara','monkeypark','yasui'];
+/* moving drawings */
+const DEMO={
+gate:`<svg viewBox="0 0 320 230" class="dg" aria-hidden="true"><rect x="0" y="176" width="320" height="54" fill="#0003"/><g class="flap"><rect x="196" y="112" width="40" height="44" rx="6" fill="#ff8fb5"/></g><rect x="70" y="96" width="130" height="92" rx="14" fill="#fff"/><rect x="70" y="96" width="130" height="26" rx="13" fill="#e9dfe6"/><rect x="232" y="96" width="58" height="92" rx="14" fill="#fff"/><g class="pad"><rect x="92" y="100" width="62" height="18" rx="9" fill="#1f78d1"/><text x="123" y="113" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">IC</text></g><circle class="lamp" cx="180" cy="109" r="6" fill="#c9bcc5"/><g class="ph1"><rect x="98" y="14" width="50" height="86" rx="10" fill="#211523"/><rect x="103" y="20" width="40" height="74" rx="6" fill="#7fc46a"/><text x="123" y="62" text-anchor="middle" font-size="10" font-weight="700" fill="#133a12">Suica</text></g><text class="pi" x="206" y="70" font-size="26" font-weight="800" fill="#fff">ピピッ</text></svg>`,
+bow:`<div class="dbow"><svg viewBox="0 0 160 190" aria-hidden="true"><ellipse cx="80" cy="180" rx="46" ry="6" fill="#0003"/><g stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"><path d="M70 112V174M90 112V174"/></g><g class="torso"><path d="M62 62q18-10 36 0l4 54H58z" fill="#ff8fb5"/><circle cx="80" cy="36" r="19" fill="#ffe3d3"/><path d="M61 34a19 19 0 0 1 38 0q-19-12-38 0" fill="#2b1a20"/><path class="armL" d="M64 70Q46 88 70 92" stroke="#ffe3d3" stroke-width="10" stroke-linecap="round" fill="none"/><path class="armR" d="M96 70Q114 88 90 92" stroke="#ffe3d3" stroke-width="10" stroke-linecap="round" fill="none"/></g></svg><ol><li>Toss in a ¥5 coin</li><li>Bow</li><li>Bow</li><li>Clap</li><li>Clap</li><li>Wish, bow again</li></ol></div>`,
+esc:`<div class="desc">${[['Tokyo',0],['Osaka',1]].map(([n,r])=>`<div><svg viewBox="0 0 120 170" aria-hidden="true"><rect x="14" width="92" height="170" rx="10" fill="#fff2"/>${[0,1,2,3,4,5,6].map(i=>`<path class="st" d="M18 ${i*28}H102" stroke="#fff5" stroke-width="2"/>`).join('')}<path d="M60 4V166" stroke="#fff3" stroke-dasharray="4 6"/>${[30,78,126].map(y=>`<g fill="#ff8fb5"><circle cx="${r?83:37}" cy="${y}" r="9"/><rect x="${r?70:24}" y="${y+8}" width="26" height="20" rx="9"/></g>`).join('')}<g class="wk"><g fill="#fff"><circle cx="${r?37:83}" cy="120" r="9"/><rect x="${r?24:70}" y="128" width="26" height="20" rx="9"/></g></g></svg><b>${n}</b><span>stand ${r?'right':'left'}</span></div>`).join('')}</div>`,
+chop:`<div class="dchop"><div><svg viewBox="0 0 130 120" aria-hidden="true"><g class="drop"><path d="M58 8V66M70 8V66" stroke="#e9a06a" stroke-width="5" stroke-linecap="round"/></g><path d="M30 58q35-30 70 0z" fill="#fff"/><path d="M22 58h86q-4 44-43 44T22 58z" fill="#c22f63"/></svg><b class="no">✕ Never</b></div><div><svg viewBox="0 0 130 120" aria-hidden="true"><path d="M30 46q35-30 70 0z" fill="#fff"/><path d="M22 46h86q-4 40-43 40T22 46z" fill="#c22f63"/><g class="slide"><path d="M18 102H112M18 110H112" stroke="#e9a06a" stroke-width="5" stroke-linecap="round"/></g><rect x="24" y="98" width="12" height="18" rx="4" fill="#fff"/></svg><b class="ok">✓ On the rest</b></div></div>`};
+const plStep=k=>{const[a,b]=k.split(':'),s=SETUP.find(x=>x.id===a),t=s&&s.steps.find(x=>x[0]===b);return t&&[s,t]};
+function plLand(){const f=trip&&trip.flights&&trip.flights[0],s=trip&&trip.stays&&trip.stays[0];return f?`<p class="pnote">${esc(f.n)} lands at ${esc(f.ton)} around ${esc(f.arr)}.${s?` Tonight’s bed: ${esc(s.a||s.n.split(' (')[0])}.`:''}</p>`:''}
+function plCard(x,i){const done=sets('done'),sv=sets('saved'),im=(x.im||[]).filter(k=>CREDITS[k]),A=plA[i];
+ return `<section class="pc${x.demo?' dm1':''}" data-i="${i}" aria-label="${i+1} of ${PLANE.length}">
+ <div class="pim n${im.length}" aria-hidden="true">${x.demo?DEMO[x.demo]:im.map(k=>`<img src="img/${k}.webp" alt="" decoding="async" ${i>1?'loading="lazy"':''}>`).join('')}</div>
+ <div class="ptx"><h2>${x.q||x.t}</h2>${x.d?`<p>${x.d}</p>`:''}${x.land?plLand():''}
+ ${x.chap?`<div class="pch">${PLANECH.map((n,c)=>`<button data-pgo="${PLANE.findIndex(p=>p.c===c)}"><i>${c+1}</i>${n}</button>`).join('')}</div>`:''}
+ ${x.steps?`<ol class="pst">${x.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`:''}${x.l?`<ul class="pl">${x.l.map(s=>`<li>${s}</li>`).join('')}</ul>`:''}
+ ${x.y?`<div class="pyn">${x.y.map(s=>`<div class="y">${s}</div>`).join('')}${(x.n||[]).map(s=>`<div class="n">${s}</div>`).join('')}</div>`:''}
+ ${x.tick?`<div class="ptk">${x.offline?`<div class="ck ${offline.ready?'on':''}"><span class="box">${offline.ready?'✓':''}</span><span>${offline.ready?'This guide is saved on your phone':'This guide is still saving. Stay on Wi-Fi a minute.'}</span></div>`:''}${x.tick.map(k=>{const s=plStep(k);if(!s)return'';const on=done.has(k);return `<button class="ck ${on?'on':''}" role="checkbox" aria-checked="${on}" data-tick="${k}"><span class="box">${on?'✓':''}</span><span><b>${s[0].n}</b> ${s[1][1]}</span></button>`}).join('')}</div>`:''}
+ ${x.say?`<div class="psay">${x.say.map(([e,j,s])=>`<button data-say="${esc(j)}"><span class="pp">${ico.play}</span><span><b>${e}</b><span lang="ja">${j}</span><em>${s}</em></span></button>`).join('')}</div>`:''}
+ ${x.a?`<div class="pq">${x.a.map(([t,r,m],n)=>`<button data-pa="${i}:${n}" ${A===n?`class="${r?'right':'wrong'}"`:''}>${t}${A===n?`<small>${m}</small>`:''}</button>`).join('')}</div>`:''}
+ ${x.pick?`<div class="ppk">${PICKS.filter(k=>P[k]).map(k=>`<button aria-pressed="${sv.has(k)}" data-save="${k}">${sv.has(k)?'♥ ':''}${P[k].n}</button>`).join('')}</div>`:''}
+ ${x.go?`<div class="pgo">${x.go.map(([n,s])=>`<button class="btn" data-go='${esc(JSON.stringify(s))}'>${n} ›</button>`).join('')}</div>`:''}
+ ${x.end?`<div class="pgo"><button class="btn go" data-pdone>Done</button><button class="btn" data-pgo="0">Start again</button></div><p class="pnote" id="pscore"></p>`:''}
+ </div>${x.hint?'<div class="phint" aria-hidden="true"><i></i></div>':''}</section>`}
+V('plane',()=>`<div class="reel" tabindex="0" aria-label="On the plane guide">${PLANE.map(plCard).join('')}</div>
+ <div class="ptop"><div class="pbar">${PLANECH.map((n,c)=>`<i style="flex:${PLANE.filter(p=>p.c===c).length}"><b></b></i>`).join('')}</div><div class="prow"><span id="pcn"></span><button data-pclose aria-label="Close">✕</button></div></div>
+ <button class="pnext" data-pnext aria-label="Next">›</button><h1 class="vh">On the plane</h1>`);
+const plScore=()=>PLANE.reduce((n,x,i)=>n+(x.a&&plA[i]!=null&&x.a[plA[i]][1]?1:0),0);
+function plMark(i){const s=plS(),n=PLANE.length,c=PLANE[i].c;store.set('plane',{...s,i,m:Math.max(s.m,i)});
+ $$('.pc').forEach((e,j)=>e.classList.toggle('live',j===i));$('#pcn').textContent=`${PLANECH[c]}, ${i+1} of ${n}`;
+ $$('.pbar i').forEach((e,k)=>{const a=PLANE.findIndex(p=>p.c===k),l=PLANE.filter(p=>p.c===k).length;e.firstChild.style.width=Math.max(0,Math.min(1,(i-a+1)/l))*100+'%'});
+ $('.pnext').hidden=i===n-1;const q=$('#pscore');if(q){const t=PLANE.filter(x=>x.a).length,a=Object.keys(plA).length;q.textContent=a?`You got ${plScore()} of ${t} right.`:''}}
+V.after.plane=()=>{const r=$('.reel');let i=Math.min(plS().i,PLANE.length-1);const to=()=>{r.scrollTop=i*r.clientHeight};to();plMark(i);
+ r.addEventListener('scroll',()=>{const j=Math.round(r.scrollTop/r.clientHeight);if(j!==i&&PLANE[j]){i=j;plMark(i)}},{passive:true});
+ if(window.ResizeObserver)new ResizeObserver(to).observe(r);r.focus({preventScroll:true})};
+const plGo=i=>{const r=$('.reel');if(r)r.scrollTo({top:i*r.clientHeight,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pgo],[data-pnext],[data-pa],[data-pclose],[data-pdone]');if(!b)return;const d=b.dataset,cur=plS().i;
+ if(d.pgo)return plGo(+d.pgo);if('pnext'in d)return plGo(cur+1);
+ if(d.pa){const[i,n]=d.pa.split(':').map(Number);plA[i]=n;const c=$(`.pc[data-i="${i}"]`);c.outerHTML=plCard(PLANE[i],i);return plMark(i)}
+ if('pdone'in d)store.set('plane',{i:0,m:PLANE.length-1,d:1});nav({p:'today'})});
+addEventListener('keydown',e=>{if(S.p!=='plane')return;const k={ArrowDown:1,ArrowRight:1,PageDown:1,ArrowUp:-1,ArrowLeft:-1,PageUp:-1}[e.key];if(k){e.preventDefault();plGo(Math.max(0,plS().i+k))}else if(e.key==='Escape')nav({p:'today'})});
+/* the way in. On Today (t) it goes away once someone has finished, or a few days into the trip. */
+function planeLine(t){const s=plS(),n=PLANE.length;if(t&&(s.d||(trip&&days(trip.start,jst())>3)))return'';
+ return `<button class="card pline" ${go('plane')}><span class="pth">${img('ph_pagoda')}</span><span class="g"><b>${s.d?'The plane guide':'Read this on the plane'}</b><span class="soft sm">${s.d?'Finished. Go through it again any time.':s.m?`${s.m+1} of ${n}. Pick up where you left off.`:'Swipe through the app, landing and manners. 15 minutes.'}</span></span><span class="ch">›</span></button>`}

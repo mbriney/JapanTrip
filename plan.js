@@ -87,15 +87,15 @@ V('near',({id})=>{const s=spot(NR.at,id),n=nowJ(),live_=inJapan(),o=pref(),L=PLA
 V.after.near=autoLoc;
 
 /* ---------- dice ---------- */
-const DC={any:null,last:[],hit:null,city:''}, DKEY={temple:['寺','Temples and shrines'],walk:['道','Old streets and sights'],museum:['館','Museums'],garden:['園','Gardens and hills'],play:['遊','Games and fun'],food:['食','Restaurants'],taste:['味','A snack or drink'],shop:['買','Shops'],night:['夜','Evening out'],gem:['地','Local finds only']};
+const DC={any:null,last:[],hit:null,city:''}, DKEY={temple:['寺','Temples and shrines'],walk:['道','Old streets and sights'],museum:['館','Museums'],garden:['園','Gardens and hills'],play:['遊','Games and fun'],food:['食','Restaurants'],taste:['味','A snack or drink'],shop:['買','Shops'],night:['夜','Evening out'],gem:['地','Local finds only'],odd:['奇','Weird only']};
 const dset=()=>({r:'city',k:[],...store.get('dice',{})}), setD=x=>{store.set('dice',{...dset(),...x});DC.hit=null;DC.last=[]};
 const diceAny=()=>DC.any??!inJapan();
 /* the city comes from where we're standing. Away from Japan it's where we sleep, and it can be switched by hand. */
 function diceCity(){const H=cityHere();return DC.city&&DC.city!==H.k?{k:DC.city,n:DC.city==='kyoto'?'Kyoto':'Tokyo',l:(bases().find(b=>b.ci===DC.city)||{l:DC.city==='kyoto'?KMID:TST}).l,r:DC.city==='kyoto'?17:32}:{...H,auto:inJapan()}}
-function pool(){const c=diceCity(),n=nowJ(),o=pref(),{r,k}=dset(),gem=k.includes('gem'),K=k.filter(x=>x!=='gem'&&x!=='taste'),only=k.length&&!K.length&&!gem;
- return only?[]:PLACES.filter(p=>!BEEN[p.id]&&inCity(p,c)&&(!K.length||K.includes(kindOf(p)))&&(!gem||p.hg)&&okFor(p,o)&&(r==='city'||km(c.l,p.l)<=(r==='walk'?1.7:7))&&(diceAny()||(isOpen(p.id,n.d,n.h)&&!(hoursOn(p.id,n.d)||{}).b)))}
+function pool(){const c=diceCity(),n=nowJ(),o=pref(),{r,k}=dset(),gem=k.includes('gem'),odd=k.includes('odd'),K=k.filter(x=>!['gem','odd','taste'].includes(x)),only=k.length&&!K.length&&!gem&&!odd;
+ return only?[]:PLACES.filter(p=>!BEEN[p.id]&&inCity(p,c)&&(!K.length||K.includes(kindOf(p)))&&(!(gem||odd)||(gem&&p.hg)||(odd&&p.wd))&&okFor(p,o)&&(r==='city'||km(c.l,p.l)<=(r==='walk'?1.7:7))&&(diceAny()||(isOpen(p.id,n.d,n.h)&&!(hoursOn(p.id,n.d)||{}).b)))}
 function roll(){const{k}=dset(),c=diceCity(),tp=taste(),sv=sets('saved'),o=pref(),fresh=a=>{const f=a.filter(x=>!DC.last.includes(x.id));return f.length?f:a},L=fresh(pool()),T=k.includes('taste')?fresh(TASTES().filter(f=>!BEEN[f.id]&&!(o.young&&ADULT.has(f.id)))):[];
- if(T.length&&(!L.length||Math.random()<1/k.filter(x=>x!=='gem').length))return{f:pickW(T,f=>rateOf(f.id)**2)};
+ if(T.length&&(!L.length||Math.random()<1/k.filter(x=>x!=='gem'&&x!=='odd').length))return{f:pickW(T,f=>rateOf(f.id)**2)};
  return L.length?{p:pickW(L,p=>[0,.4,1,2.2,4.5,8][rateOf(p.id)]*(sv.has(p.id)?1.7:1)*Math.max(.3,1+tp(kindOf(p))*.6)/(1+est(c.l,p.l)/(dset().r==='city'?70:25))),s:c}:null}
 function pickW(a,w){const W=a.map(w),T=W.reduce((x,y)=>x+y,0);let r=Math.random()*T;for(let i=0;i<a.length;i++)if((r-=W[i])<=0)return a[i];return a[a.length-1]}
 const die=(k,c='')=>`<div class="die ${c}" aria-hidden="true"><span class="jp" lang="ja">${k}</span></div>`;
@@ -111,7 +111,7 @@ const sw=(k,t,d,on,a='data-pf')=>`<button class="li" role="switch" aria-checked=
 
 /* ---------- design my day ---------- */
 const PACE={easy:[35,5],normal:[15,8],packed:[5,12]};
-const INTEREST=[['temple','Temples'],['museum','Museums'],['garden','Gardens'],['shop','Shopping'],['play','Games and fun'],['walk','Old streets'],['night','Evening out'],['gem','Local finds']];
+const INTEREST=[['temple','Temples'],['museum','Museums'],['garden','Gardens'],['shop','Shopping'],['play','Games and fun'],['walk','Old streets'],['night','Evening out'],['gem','Local finds'],['odd','Weird']];
 const D={d:'',city:'',at:'',t0:0,t1:0,pace:'normal',like:[],rain:null,keep:true,photo:true,dawn:false,ban:[],seed:1,out:null};
 const limitsOn=d=>(trip&&trip.limits&&trip.limits[d])||null;
 const cityOn=d=>{const s=trip&&trip.stays.find(s=>d>=s.from&&d<s.to)||trip&&d===trip.end&&trip.stays[trip.stays.length-1];return s?s.city.toLowerCase():''};
@@ -137,7 +137,7 @@ function build(keepStops){D.live=false;const o=pref(),tp=taste(),sv=sets('saved'
    if(meal==='Lunch')lunch=true;else dinner=true;if(hit)put(hit);else{const m=meal==='Lunch'?55:80;if(t+m/60+tail(l)<=end+.02)put({meal,l,t,m,a:out.length?nameAt(out[out.length-1]):areaAt(l).n})}continue}
   if(out.filter(s=>s.id).length>=cap&&!nx)break;
   const lim=!lunch&&t<11.4?Math.min(end,13.6):!dinner&&t<17.6?Math.min(end,20):end;
-  const C=[];for(const p of PLACES){if(used.has(p.id)||BEEN[p.id]||D.ban.includes(p.id)||!okFor(p,o))continue;const k=kindOf(p);if(MEAL.has(p.id))continue;if(k==='food'){if(!SNACK.has(p.id)||snack||t<10||t>18)continue}if(k==='night'&&t<17.2)continue;if(p.c==='trips'&&km(l,p.l)>20)continue;const h=hoursOn(p.id,D.d);if(!h||h.b)continue;const e=est(l,p.l);if(e>75)continue;const r=rateOf(p.id),like=D.like.includes(k)||(D.like.includes('gem')&&p.hg);
+  const C=[];for(const p of PLACES){if(used.has(p.id)||BEEN[p.id]||D.ban.includes(p.id)||!okFor(p,o))continue;const k=kindOf(p);if(MEAL.has(p.id))continue;if(k==='food'){if(!SNACK.has(p.id)||snack||t<10||t>18)continue}if(k==='night'&&t<17.2)continue;if(p.c==='trips'&&km(l,p.l)>20)continue;const h=hoursOn(p.id,D.d);if(!h||h.b)continue;const e=est(l,p.l);if(e>75)continue;const r=rateOf(p.id),like=D.like.includes(k)||(D.like.includes('gem')&&p.hg)||(D.like.includes('odd')&&p.wd);
    if(D.rain&&WET.has(p.id)&&!ev.has(p.id))continue;
    C.push([r*1.45+(r===5?.7:0)+(sv.has(p.id)?1.3:0)+tp(k)+(D.like.length?like?1.9:-.9:0)+(ev.has(p.id)?2.4:0)+(p.hg?.25:0)-(other.has(p.id)?4:later.has(p.id)?2:0)-e/(D.pace==='easy'?7:10)-(nx?est(p.l,locOf(nx))/22:0)-(cnt[k]||0)*.75-(k===lastK?1:0)-(o.easy?(p.f-1)*.8:0)-(mins(p)>150?1.2:0)+rnd(p.id,D.seed)*1.7,p])}
   C.sort((a,b)=>b[0]-a[0]);let hit=null;for(const[,p]of C.slice(0,45)){const g=trip2(l,p.l).t/60,s=fits(p.id,D.d,t-gap/60+g+(out.length?gap/60:gap/60),mins(p));if(s==null||s+mins(p)/60+tail(p.l)>lim+.02)continue;hit={id:p.id,t:s,m:mins(p),ev:ev.has(p.id)?1:0};break}

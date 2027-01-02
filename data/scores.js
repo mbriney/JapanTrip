@@ -13,6 +13,8 @@ score(2,`yodo rasin bestvintage mapcamera kabukichotower benfiddich uniqlo tower
 score(1,`d_lipovitan d_strong`);
 score(5,'p_games');score(4,'p_anime p_kawaii p_purikura p_jdm p_yourname');score(3,'p_kaiju p_idol p_cosplay');
 // tours and classes, by the title used in TOURS
+// weird and wonderful
+score(4,'gotokuji yasui genkoan monkeypark lionhead');score(3,'nitele masakado parasite clearloo guillotine hellwell mimizuka');score(2,'kappadera unko mikane gatetower');
 window.RATETOURS={'Daikoku car meet, by night':4,'Sushi making in samurai dress':4,'Samurai sword class':4,'Sumo show in Shinjuku':3,'Private family food tour, Shinjuku':4,'Go-karts through Shibuya':1,'Gion hidden gems and geisha culture':4,'Tea ceremony near Kiyomizu':4,'One-hour geisha show':4,'Kimono and tea at Nishiki':3,'Fushimi sake breweries':3};
 window.RATEWORD=['','Only if you\'re right there','If it\'s your thing','Good if you\'re close','Go out of your way','Don\'t miss it'];
 // Pictures for tours and classes: the listing's own (loaded from Viator, not copied here), then one of ours for offline.

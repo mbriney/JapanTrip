@@ -26,7 +26,7 @@ Finish all of this before you push. A half-added place makes work for the next a
     s:'Optional. The story behind it.'},
    ```
    `id` never changes once it's live, because check-ins depend on it. `c` is `tokyo`, `kyoto` or `trips`. `k` is `see`, `do`, `eat`, `shop` or `night`. `f` is how hard it is on the feet, 1 to 3. `ad` is in Japanese, for taxi drivers. Leave out `tel` or `w` if there isn't one. Never guess.
-   Optional marks: `m:1` museum, `cu:1` Japanese culture, `y:1` good at 18, `sf:1` street food, `hg:1` local find, `age:'20 and over'`, `book:` how to book.
+   Optional marks: `m:1` museum, `cu:1` Japanese culture, `y:1` good at 18, `sf:1` street food, `hg:1` local find, `wd:1` weird and wonderful, `age:'20 and over'`, `book:` how to book.
 3. **Score it** in `data/scores.js`: 5 don't miss, 4 go out of your way, 3 good if you're close, 2 if it's your thing, 1 only if you're right there. Most places are a 3. Keep fives rare.
 4. **Add hours** to `data/hours.js`. The top of that file explains the short form, such as `'11-15 17-21 -Wed'`. Add `B` if it needs a booking. A visit of an unusual length goes in `MINS`. Add it to `WET` if it's no fun in rain, `MEAL` or `SNACK` if it's food, and `ADULT` if it's 20 and over.
 5. **Add a photo:** `python3 tools/photo.py example "File:Name on Commons.jpg"`. Only Wikimedia Commons, so the credit is right. If it shows a similar thing and not the actual place, add the id to `LIKE` in `app.js`. If nothing honest exists, leave it out and say so in the commit.

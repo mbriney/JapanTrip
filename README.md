@@ -34,7 +34,7 @@ git add -A && git commit -m "Update guide" && git push
 Installed phones check for a new version when opened, when they come back to the front and every hour, then refresh the pages, photos and trip details by themselves.
 
 ## What it does
-`app.js` is the guide: pages, search, train finder, phrases, money, sign-in. `mapview.js` draws the maps. `plan.js` holds check-ins, Our score, Roll the dice, What's near me, Design my day, The story here and Photos to get. `live.js` holds live opening hours and the rainy-day page. `journal.js` holds photos and notes on check-ins, and Our journal.
+`app.js` is the guide: pages, search, train finder, phrases, money, sign-in. `mapview.js` draws the maps. `plan.js` holds check-ins, Our score, Roll the dice, What's near me, Design my day, The story here and Photos to get. `live.js` holds live opening hours and the rainy-day page. `journal.js` holds photos and notes on check-ins, and Our journal. `plane.js` is the swipe-through guide for the flight; its words are in `data/plane.js`. `data/weird.js` holds the weird and wonderful places.
 
 Check-ins live on each phone (`tabi.been`). They drive the stats page and keep finished places out of the dice, the nearby list and day plans.
 
