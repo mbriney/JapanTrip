@@ -51,7 +51,7 @@ m_kizu:'https://images.ctfassets.net/p9hrd7f8bkc6/36jNvvDvsavcZU6Tn0Sa2k/ad9f3b9
 m_kyusoku:'https://cdn.askul.co.jp/img/product/3L1/EP24761_3L1.jpg',
 m_salonpas:'https://item-shopping.c.yimg.jp/i/n/soukai_4987188121054',
 m_makiron:'https://cdn.askul.co.jp/img/product/3L2/P102267_3L2.jpg',
-m_oronine:'https://shop.tsuruha.co.jp/media/catalog/product/10091380.jpg?quality=80&height=700&width=700',
+m_oronine:'https://m.media-amazon.com/images/I/61PNX3X-qzL.jpg',
 m_muhi:'https://www.ikedamohando.co.jp/products/downloads/img-muhi-s-01.webp',
 m_mouth:'https://item-shopping.c.yimg.jp/i/n/soukai_4987306019607',
 m_kairo:'https://imgix.cainz.com/4987067826902/product/4987067826902_01.jpg?fm=webp&w=713&h=713'
