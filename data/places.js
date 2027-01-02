@@ -171,6 +171,10 @@ window.PLACES=[
  h:'Lantern-lit alleys of smoke and skewers, then 200 bars the size of closets.',
  t:["Yakitori first in Omoide Yokochō, then a 10 minute walk to Golden Gai.","Many Golden Gai bars charge a seat fee; it's on the door. Some are regulars only.","The drinking age is 20, and it's enforced. Some bars won't admit anyone younger.","Ignore street touts in Kabukichō. Every time."],
  s:"Both alleys began as black markets in the rubble after 1945. When developers came for Golden Gai in the 1980s, the regulars took turns standing guard at night against arsonists."},
+{id:'littletexas',c:'tokyo',k:'night',n:'Little Texas',j:'リトルテキサス',a:'Meguro',ad:'東京都目黒区目黒1-5-19 目黒第一ビルB1F',l:[35.6346,139.7125],tel:'+81334926677',w:'https://www.littletexas.jp/index-e.html',hr:'Mon–Fri 18:00–24:00, Sat 17:00–23:00. Closed Sun & holidays.',p:'Music charge ¥2,200 (dance nights ¥1,800); drinks from ¥800, cash only',f:1,
+ h:'A honky-tonk in a Meguro basement: live country bands, line dancing, and chicken-fried steak.',
+ t:["Three band sets a night — 19:10, 20:30 and 21:50. The HonkyTokyo, the band from the reel, plays here regularly; check the bar's schedule page before you go.","Cash only. No cards, no e-money.","Closed Sundays and holidays, so plan it for a Friday or Saturday night in Tokyo.","Basement (B1F) of the Meguro Daiichi Building, about a 5 minute walk from Meguro Station.","The reel that found it: https://www.instagram.com/reel/Dctkeeovat0/"],
+ s:"Little Texas opened in Meguro in 2005. The wood on the walls was shipped over from Texas, and the room is built as a condensed version of a typical Texas honky-tonk bar, dance floor and all. The bands are mostly Japanese musicians playing American country, and they take it seriously."},
 // ---------- KYOTO
 {id:'fushimi',c:'kyoto',k:'see',n:'Fushimi Inari',j:'伏見稲荷大社',a:'Fushimi',ad:'京都府京都市伏見区深草薮之内町68',l:[34.9675,135.7794],tel:'+81756417331',w:'https://inari.jp/en/',hr:'Always open',p:'Free',f:3,
  h:'Thousands of vermilion gates climbing a mountain.',
