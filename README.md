@@ -26,6 +26,7 @@ After any change:
 ```
 node tools/seal.mjs     # only if private/trip.json changed
 node tools/check.mjs    # finds missing scores, hours, photos and broken links between files
+python3 tools/photo.py ID "File:Name.jpg"   # a Commons photo, with its credit
 node tools/build.mjs    # always: refreshes the offline cache version
 git add -A && git commit -m "Update guide" && git push
 ```

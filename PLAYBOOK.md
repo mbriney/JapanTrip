@@ -89,6 +89,7 @@ Plan on most of the time going to research, not code.
 - When Commons search is down, its categories still load.
 - Commons and Wikipedia slow you down if you ask for too much. Ask in batches and wait.
 - The planner was tested by making hundreds of days and checking each one for closed doors, impossible travel and repeats. Then read a few by eye. The eye found two dinners in one evening; the test didn't.
+- When two assistants share a repo, rules about what not to do aren't enough. Give them a recipe and a script for each step.
 - Write like a friend who's been there. Short, specific and honest about what to skip.
 
 ## Ideas not built yet
@@ -99,6 +100,7 @@ Plan on most of the time going to research, not code.
 
 ## Log
 Newest first. One line for each release.
+- **2027-01-02** Step-by-step for adding a place in `AGENTS.md`, and `tools/photo.py` for photos.
 - **2027-01-02** Photos to get: 22 shots with sunrise and sunset times, in What's near me, Design my day and Our score.
 - **2027-01-01** Tabelog download link in Apps worth having. Hikiniku to Come (added by Muse) given a score and hours.
 - **2027-01-01** Scores for everything, check-ins, Our score, Roll the dice, What's near me, Design my day, The story here. Added this playbook, `AGENTS.md` and `tools/check.mjs`. Photos for five places Muse added.
