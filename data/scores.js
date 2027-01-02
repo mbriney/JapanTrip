@@ -15,3 +15,58 @@ score(5,'p_games');score(4,'p_anime p_kawaii p_purikura p_jdm p_yourname');score
 // tours and classes, by the title used in TOURS
 window.RATETOURS={'Daikoku car meet, by night':4,'Sushi making in samurai dress':4,'Samurai sword class':4,'Sumo show in Shinjuku':3,'Private family food tour, Shinjuku':4,'Go-karts through Shibuya':1,'Gion hidden gems and geisha culture':4,'Tea ceremony near Kiyomizu':4,'One-hour geisha show':4,'Kimono and tea at Nishiki':3,'Fushimi sake breweries':3};
 window.RATEWORD=['','Only if you\'re right there','If it\'s your thing','Good if you\'re close','Go out of your way','Don\'t miss it'];
+// Pictures for tours and classes: the listing's own (loaded from Viator, not copied here), then one of ours for offline.
+window.TOURPICS={
+"Daikoku car meet, by night": [
+"https://media-cdn.tripadvisor.com/media/attractions-splice-spp-360x240/r/34/47/30/5b/caption.jpg",
+"jdmtour"
+],
+"Sushi making in samurai dress": [
+"https://media-cdn.tripadvisor.com/media/attractions-splice-spp-360x240/r/34/ea/3f/7b/caption.jpg",
+"sushi"
+],
+"Samurai sword class": [
+"https://media-cdn.tripadvisor.com/media/attractions-splice-spp-360x240/12/78/54/64.jpg",
+"swordmuseum"
+],
+"Sumo show in Shinjuku": [
+"https://media-cdn.tripadvisor.com/media/attractions-splice-spp-360x240/r/33/13/8a/e0/caption.jpg",
+"sumo"
+],
+"Private family food tour, Shinjuku": [
+"https://media-cdn.tripadvisor.com/media/attractions-splice-spp-360x240/15/b4/69/50.jpg",
+"omoide"
+],
+"Go-karts through Shibuya": [
+"https://media-cdn.tripadvisor.com/media/attractions-splice-spp-360x240/r/33/b6/75/50/caption.jpg",
+"ph_scramble"
+],
+"Gion hidden gems and geisha culture": [
+"https://media-cdn.tripadvisor.com/media/attractions-splice-spp-360x240/16/5d/14/b0.jpg",
+"gion"
+],
+"Tea ceremony near Kiyomizu": [
+"https://media-cdn.tripadvisor.com/media/attractions-splice-spp-360x240/13/e6/91/16.jpg",
+"matcha"
+],
+"One-hour geisha show": [
+"https://media-cdn.tripadvisor.com/media/attractions-splice-spp-360x240/17/0e/f7/f8.jpg",
+"s/gion-1"
+],
+"Kimono and tea at Nishiki": [
+"https://media-cdn.tripadvisor.com/media/attractions-splice-spp-360x240/r/33/9a/0a/81/caption.jpg",
+"lily"
+],
+"Fushimi sake breweries": [
+"https://media-cdn.tripadvisor.com/media/attractions-splice-spp-360x240/07/6c/2c/e4.jpg",
+"gekkeikan"
+],
+"Tokyo experiences": [
+"",
+"sumo"
+],
+"Japan cultural experiences": [
+"",
+"uji"
+]
+};
