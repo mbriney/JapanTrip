@@ -47,7 +47,10 @@ What made it better than a list of links:
 | The story here | What's the deal with this neighborhood? What happened on this corner? | `plan.js` around, `data/around.js` |
 | Photos to get | About 20 shots worth planning for, each with a spot, a light and a way to fit everyone in | `plan.js` photos, `data/photos.js` |
 | On the plane | A reel everyone swipes through on the flight: the app, landing, logistics, manners, phrases, a short quiz. Photos drift, and small drawings act out the gate, the bow, the chopsticks | `plane.js`, `data/plane.js` |
-| Weird and wonderful | The stories you retell: odd museums, strange shrines, a cursed head | `data/weird.js`, mark `wd:1` |
+| Weird and wonderful | The stories you retell: odd museums, strange shrines, a cursed head. Found by reading the city's whole Atlas Obscura list and dropping what had closed | `data/weird.js`, mark `wd:1` |
+| Boutiques, and filters on Shopping | The long page needed a way down: pick a kind of shop, a city, or nearest first. Filter rows stay under the back bar | `data/shops.js`, `app.js` shop |
+| Medicine and ailments | What to buy by symptom, with the pack's picture to show the shop. No doses: the box and the pharmacist give those | `data/meds.js`, `app.js` ill |
+| Linked pictures | Shops and medicine packs rarely have a free photo, so we link the shop's or maker's own and save it on the phone for offline | `data/pics.js`, `sw.tpl.js` |
 | Live opening hours | Holidays and odd closing days; our hours are typed in once | `live.js`, needs `private/google-key.txt` |
 | Rainy-day page | Best things under a roof, with the week's rain | `live.js` rain |
 | Our journal | Photos and a line on each check-in, saved as one file to keep | `journal.js` |
@@ -105,6 +108,7 @@ Plan on most of the time going to research, not code.
 
 ## Log
 Newest first. One line for each release.
+- **2027-01-02** Medicine and ailments guide with 26 products. 17 boutiques, and filters on the Shopping page. 32 more weird places after a pass through all of Atlas Obscura's Tokyo and Kyoto lists, plus tiny things to spot. Linked pictures, saved for offline.
 - **2027-01-02** On the plane: a swipe-through guide for the flight. Weird and wonderful: 16 new odd places, a filter in Explore and a choice on the dice.
 - **2027-01-02** Live opening hours (waiting for a Google key), rainy-day page, photos and notes on check-ins, Our journal. Roll the dice picks by type and by the city you're in. The back button stays as you scroll. Pictures on tours and classes. `tools/check.mjs` now catches two scripts using the same name.
 - **2027-01-02** Step-by-step for adding a place in `AGENTS.md`, and `tools/photo.py` for photos.

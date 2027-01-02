@@ -15,7 +15,7 @@ PLACES.push(
 {id:'morioka',hg:1,c:'tokyo',k:'shop',g:'books',n:'Morioka Shoten',e:'Morioka Shoten Ginza',j:'森岡書店 銀座店',a:'Ginza',ad:'東京都中央区銀座1丁目28-15 鈴木ビル1階',l:[35.6721,139.7718],tel:'+81335355020',hr:'13:00–20:00. Closed Mon.',f:1,
  h:'A bookshop that sells one book.',
  t:["One title for about a week, with an exhibition built around it. Then everything changes.","The author is often in the room.","The 1929 brick building is half the pleasure. Look at the tiles."]},
-{id:'pigment',hg:1,c:'tokyo',k:'shop',g:'stationery',n:'PIGMENT TOKYO',j:'PIGMENT TOKYO ピグモン',a:'Tennōzu Isle',ad:'東京都品川区東品川2丁目5-5 TERRADA Harbor Oneビル1階',l:[35.6214,139.7496],tel:'+81357819550',w:'https://pigment.tokyo/',hr:'11:00–19:00. Closed Mon unless a holiday.',p:'Cards',f:1,
+{id:'pigment',hg:1,c:'tokyo',k:'shop',g:'paper',n:'PIGMENT TOKYO',j:'PIGMENT TOKYO ピグモン',a:'Tennōzu Isle',ad:'東京都品川区東品川2丁目5-5 TERRADA Harbor Oneビル1階',l:[35.6214,139.7496],tel:'+81357819550',w:'https://pigment.tokyo/',hr:'11:00–19:00. Closed Mon unless a holiday.',p:'Cards',f:1,
  h:'A wall of 4,500 powdered colors, in a bamboo room by Kengo Kuma.',
  t:["Ground minerals, rare inks, 600 kinds of brush. You don't have to paint to love it.","Staff speak English and will explain anything. Weekend workshops need booking.","Canal walks and big street murals are right outside."]},
 {id:'sample',hg:1,c:'tokyo',k:'do',y:1,n:'Make fake food at Ganso Sample-ya',e:'Ganso Shokuhin Sample-ya Kappabashi',j:'元祖食品サンプル屋 合羽橋店',a:'Kappabashi',ad:'東京都台東区西浅草3丁目7-6',l:[35.7148,139.7891],w:'https://www.ganso-sample.com/en/shop/kappabashi',hr:'Workshops by reservation',book:'Book the workshop online',f:1,

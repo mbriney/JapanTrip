@@ -10,7 +10,7 @@ esc:`<div class="desc">${[['Tokyo',0],['Osaka',1]].map(([n,r])=>`<div><svg viewB
 chop:`<div class="dchop"><div><svg viewBox="0 0 130 120" aria-hidden="true"><g class="drop"><path d="M58 8V66M70 8V66" stroke="#e9a06a" stroke-width="5" stroke-linecap="round"/></g><path d="M30 58q35-30 70 0z" fill="#fff"/><path d="M22 58h86q-4 44-43 44T22 58z" fill="#c22f63"/></svg><b class="no">✕ Never</b></div><div><svg viewBox="0 0 130 120" aria-hidden="true"><path d="M30 46q35-30 70 0z" fill="#fff"/><path d="M22 46h86q-4 40-43 40T22 46z" fill="#c22f63"/><g class="slide"><path d="M18 102H112M18 110H112" stroke="#e9a06a" stroke-width="5" stroke-linecap="round"/></g><rect x="24" y="98" width="12" height="18" rx="4" fill="#fff"/></svg><b class="ok">✓ On the rest</b></div></div>`};
 const plStep=k=>{const[a,b]=k.split(':'),s=SETUP.find(x=>x.id===a),t=s&&s.steps.find(x=>x[0]===b);return t&&[s,t]};
 function plLand(){const f=trip&&trip.flights&&trip.flights[0],s=trip&&trip.stays&&trip.stays[0];return f?`<p class="pnote">${esc(f.n)} lands at ${esc(f.ton)} around ${esc(f.arr)}.${s?` Tonight’s bed: ${esc(s.a||s.n.split(' (')[0])}.`:''}</p>`:''}
-function plCard(x,i){const done=sets('done'),sv=sets('saved'),im=(x.im||[]).filter(k=>CREDITS[k]),A=plA[i];
+function plCard(x,i){const done=sets('done'),sv=sets('saved'),im=(x.im||[]).filter(hasPic),A=plA[i];
  return `<section class="pc${x.demo?' dm1':''}" data-i="${i}" aria-label="${i+1} of ${PLANE.length}">
  <div class="pim n${im.length}" aria-hidden="true">${x.demo?DEMO[x.demo]:im.map(k=>`<img src="img/${k}.webp" alt="" decoding="async" ${i>1?'loading="lazy"':''}>`).join('')}</div>
  <div class="ptx"><h2>${x.q||x.t}</h2>${x.d?`<p>${x.d}</p>`:''}${x.land?plLand():''}

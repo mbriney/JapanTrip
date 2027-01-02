@@ -14,6 +14,10 @@ Open the site in Safari, tap Share, then Add to Home Screen. Open it once on Wi-
 | Setup steps, trains, food, phrases, etiquette, stories | `data/guide.js` |
 | Museums, nightlife, more shops, street food, drinks, pop culture, tours | `data/more.js` |
 | Local finds and insider tips | `data/gems.js` |
+| Weird and wonderful places | `data/weird.js` |
+| Boutiques | `data/shops.js` |
+| Medicine by ailment | `data/meds.js` |
+| Linked pictures (shops, medicine packs) | `data/pics.js` |
 | Our 1 to 5 scores for everything | `data/scores.js` |
 | Opening hours and visit lengths the planner can read | `data/hours.js` |
 | Neighborhood stories and historic spots | `data/around.js` |
